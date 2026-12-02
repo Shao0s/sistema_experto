@@ -1,0 +1,592 @@
+
+/* =========================================================
+   SISTEMA EXPERTO DE PRODUCTIVIDAD
+   Tema visual: Índigo, turquesa, blanco y gris
+   ========================================================= */
+
+
+/* ===== ESTRUCTURA PRINCIPAL ===== */
+
+QMainWindow {
+    background-color: #F1F3F7;
+}
+
+QWidget {
+    color: #252442;
+    font-family: "Noto Sans";
+    font-size: 12px;
+}
+
+QFrame#contenido {
+    background-color: #F3F4F6;
+    border: none;
+}
+
+
+/* ===== BARRA LATERAL ===== */
+
+QFrame#sidebar {
+    background-color: #1E194B;
+    border: none;
+    border-radius: 22px;
+}
+
+QLabel#logo_sistema {
+    color: #2DD4BF;
+    font-size: 34px;
+    font-weight: bold;
+}
+
+QLabel#nombre_sistema {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+
+/* ===== NAVEGACIÓN ===== */
+
+QPushButton#boton_navegacion {
+    background-color: transparent;
+    color: #D6D4E8;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 9px;
+    min-height: 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+QPushButton#boton_navegacion:hover {
+    background-color: #302B62;
+    border: 1px solid #484277;
+    color: #FFFFFF;
+}
+
+QPushButton#boton_navegacion[activo="true"] {
+    background-color: #373263;
+    border: 1px solid #514B83;
+    border-left: 3px solid #2DD4BF;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+
+/* ===== PERFIL ===== */
+
+QFrame#separador_sidebar {
+    background-color: #403B70;
+    border: none;
+}
+
+QLabel#avatar_usuario {
+    background-color: #403B70;
+    color: #FFFFFF;
+    border-radius: 18px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    font-weight: bold;
+}
+
+QLabel#nombre_usuario {
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+QLabel#subtitulo_usuario {
+    color: #B9B6D2;
+    font-size: 10px;
+}
+
+
+/* ===== ENCABEZADOS ===== */
+
+QFrame#contenido QLabel#titulo {
+    color: #1E1B4B;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+QFrame#contenido QLabel#subtitulo {
+    color: #64748B;
+    font-size: 12px;
+}
+
+
+/* ===== TARJETAS DEL DASHBOARD ===== */
+
+QFrame#tarjeta_dashboard {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+}
+
+QLabel#titulo_tarjeta {
+    color: #64748B;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#valor_tarjeta {
+    color: #0F766E;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+QLabel#descripcion_tarjeta {
+    color: #94A3B8;
+    font-size: 11px;
+}
+
+
+/* ===== BOTÓN AGREGAR TAREA ===== */
+
+QPushButton#accion_principal {
+    background-color: #2DD4BF;
+    color: #1E1B4B;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    font-weight: bold;
+}
+
+QPushButton#accion_principal:hover {
+    background-color: #14B8A6;
+}
+
+QPushButton#accion_principal:pressed {
+    background-color: #0F9F91;
+}
+
+
+/* ===== PANEL DE RECOMENDACIONES ===== */
+
+QFrame#panel_recomendacion {
+    background-color: #FEF7DF;
+    border: 1px solid #FDE68A;
+    border-radius: 13px;
+}
+
+QLabel#icono_recomendacion {
+    background-color: #FDE68A;
+    color: #92400E;
+    border-radius: 18px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#titulo_recomendacion {
+    color: #78350F;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QLabel#texto_recomendacion {
+    color: #92400E;
+    font-size: 12px;
+}
+
+QLabel#estado_recomendacion {
+    color: #A16207;
+    font-size: 10px;
+}
+
+
+/* ===== FILAS DE ACTIVIDADES ===== */
+
+QFrame#fila_actividad {
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 9px;
+}
+
+QLabel#indicador_actividad {
+    color: #2DD4BF;
+    font-size: 13px;
+}
+
+QLabel#nombre_actividad {
+    color: #252442;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#detalle_actividad {
+    color: #94A3B8;
+    font-size: 10px;
+}
+
+QLabel#prioridad_actividad {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+
+/* ===== PANEL DE PROGRESO ===== */
+
+QLabel#titulo_panel {
+    color: #1E1B4B;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#texto_progreso {
+    color: #0F766E;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QProgressBar#barra_progreso {
+    background-color: #E2E8F0;
+    border: none;
+    border-radius: 6px;
+    min-height: 12px;
+    max-height: 12px;
+    text-align: center;
+}
+
+QProgressBar#barra_progreso::chunk {
+    background-color: #2DD4BF;
+    border-radius: 6px;
+}
+
+
+/* ===== TARJETAS Y PANELES GENERALES ===== */
+
+QFrame#tarjeta {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+}
+
+QLabel#texto_panel {
+    color: #64748B;
+}
+
+QLabel#estado_informativo {
+    color: #0F766E;
+    font-weight: bold;
+}
+
+
+/* ===== CAMPOS DE FORMULARIO ===== */
+
+QLineEdit,
+QTextEdit,
+QComboBox,
+QDateEdit,
+QSpinBox {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D1D5DB;
+    border-radius: 7px;
+    padding: 8px 12px;
+    selection-background-color: #2DD4BF;
+    selection-color: #1E1B4B;
+}
+
+QLineEdit:focus,
+QTextEdit:focus,
+QComboBox:focus,
+QDateEdit:focus,
+QSpinBox:focus {
+    border: 1px solid #0F766E;
+}
+
+
+/* ===== COMBOBOX MINIMALISTA ===== */
+
+QComboBox {
+    min-height: 22px;
+    font-weight: normal;
+}
+
+QComboBox:hover {
+    border-color: #94A3B8;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 28px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #64748B;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #E5E7EB;
+    outline: none;
+    padding: 4px;
+    selection-background-color: #CCFBF1;
+    selection-color: #134E4A;
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 6px 9px;
+    background-color: #FFFFFF;
+    color: #1F2937;
+}
+
+QComboBox QAbstractItemView::item:hover {
+    background-color: #F1F5F9;
+    color: #1E1B4B;
+}
+
+QComboBox QAbstractItemView::item:selected {
+    background-color: #CCFBF1;
+    color: #134E4A;
+}
+
+
+/* ===== SELECTOR DE FECHA ===== */
+
+QDateEdit {
+    min-height: 22px;
+}
+
+QDateEdit:hover {
+    border-color: #94A3B8;
+}
+
+QDateEdit::drop-down {
+    border: none;
+    width: 28px;
+    background: transparent;
+}
+
+QDateEdit::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #64748B;
+}
+
+
+/* ===== SELECTOR DE TIEMPO ===== */
+
+QSpinBox {
+    min-height: 22px;
+}
+
+QSpinBox:hover {
+    border-color: #94A3B8;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button {
+    background-color: #FFFFFF;
+    border: none;
+    width: 22px;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover {
+    background-color: #F1F5F9;
+}
+
+QSpinBox::up-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 4px solid #64748B;
+}
+
+QSpinBox::down-arrow {
+    image: none;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid #64748B;
+}
+
+
+/* ===== BOTONES GENERALES ===== */
+
+QPushButton {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #C7D2FE;
+}
+
+QPushButton:pressed {
+    background-color: #A5B4FC;
+}
+
+
+/* ===== TABLA DE ACTIVIDADES ===== */
+
+QTableWidget {
+    background-color: #FFFFFF;
+    alternate-background-color: #F8FAFC;
+    color: #1F2937;
+    gridline-color: #E5E7EB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    selection-background-color: #CCFBF1;
+    selection-color: #134E4A;
+}
+
+QHeaderView::section {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+    padding: 9px;
+    border: none;
+    font-weight: bold;
+}
+
+
+/* ===== CALENDARIO ===== */
+
+QCalendarWidget QWidget {
+    background-color: #FFFFFF;
+    color: #1F2937;
+}
+
+QCalendarWidget QToolButton {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+    border: none;
+    border-radius: 5px;
+    padding: 6px;
+    font-weight: bold;
+}
+
+QCalendarWidget QToolButton:hover {
+    background-color: #C7D2FE;
+}
+
+QCalendarWidget QMenu {
+    background-color: #FFFFFF;
+    color: #1F2937;
+}
+
+QCalendarWidget QMenu::item {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    padding: 6px 12px;
+}
+
+QCalendarWidget QMenu::item:selected {
+    background-color: #CCFBF1;
+    color: #134E4A;
+}
+
+QCalendarWidget QMenu::item:hover {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+}
+
+QCalendarWidget QSpinBox {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    padding: 4px;
+}
+
+QCalendarWidget QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #1F2937;
+    selection-background-color: #2DD4BF;
+    selection-color: #1E1B4B;
+    outline: none;
+}
+
+QCalendarWidget QAbstractItemView::item:hover {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+    border-radius: 5px;
+}
+
+QCalendarWidget QAbstractItemView::item:selected {
+    background-color: #2DD4BF;
+    color: #1E1B4B;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+
+/* ===== ESTADO DE ACTIVIDADES ===== */
+
+QLabel#estado_actividad {
+    background-color: #CCFBF1;
+    color: #0F766E;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* ===== VENTANA EMERGENTE: EDITAR ACTIVIDAD ===== */
+
+QDialog#dialogo_editar {
+    background-color: #F3F4F6;
+}
+
+QLabel#titulo_dialogo {
+    color: #1E1B4B;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#subtitulo_dialogo {
+    color: #64748B;
+    font-size: 11px;
+}
+
+QLabel#etiqueta_formulario {
+    color: #373263;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QPushButton#boton_guardar_dialogo {
+    background-color: #2DD4BF;
+    color: #1E1B4B;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: bold;
+}
+
+QPushButton#boton_guardar_dialogo:hover {
+    background-color: #14B8A6;
+}
+
+QPushButton#boton_cancelar_dialogo {
+    background-color: #E0E7FF;
+    color: #1E1B4B;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: bold;
+}
+
+QPushButton#boton_cancelar_dialogo:hover {
+    background-color: #C7D2FE;
+}
