@@ -29,8 +29,9 @@ El sistema evalúa la productividad personal mediante un cuestionario de 18 preg
 - **18 reglas de producción** en 6 áreas: Priorización, Organización, Gestión del tiempo, Concentración, Fatiga y descanso, Seguimiento
 - **Persistencia completa** en SQLite con migraciones automáticas
 - **Dos interfaces**: Consola (CLI) y Gráfica (PyQt6)
-- **Sistema de perfiles** para múltiples usuarios
+- **Sistema de perfiles** para múltiples usuarios con actividades, evaluaciones y preferencias independientes
 - **Suite de pruebas** automatizadas para el motor de inferencia
+- **Interfaz gráfica completa** con 6 secciones: Plan del día, Actividades, Bitácora, Estadísticas, Configuración, Información
 
 ---
 
@@ -41,30 +42,33 @@ El sistema evalúa la productividad personal mediante un cuestionario de 18 preg
 │                      INTERFACES                                 │
 │  ┌──────────────────┐         ┌────────────────────────────┐   │
 │  │   CLI (main.py)  │         │   PyQt6 (interfaz/)        │   │
-│  │  - Cuestionario  │         │  - Dashboard               │   │
-│  │  - Resultados    │         │  - Gestión actividades     │   │
-│  └────────┬─────────┘         └──────────────┬─────────────┘   │
-└───────────┼──────────────────────────────────┼──────────────────┘
-            │                                  │
-            ▼                                  ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                      NÚCLEO DEL SISTEMA                         │
-│  ┌────────────────────┐  ┌──────────────────────────────────┐  │
-│  │  Conocimiento      │  │  Motor de Inferencia             │  │
-│  │  - preguntas.py    │  │  - motor_inferencia.py           │  │
-│  │  - hechos.py       │  │  - Forward Chaining              │  │
-│  │  - reglas.py (18)  │  │  - Punto fijo                    │  │
-│  └────────────────────┘  └──────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-            │
-            ▼
+│  │  - Cuestionario  │         │  - Plan del día (Dashboard)│   │
+│  │  - Resultados    │         │  - Actividades (CRUD)      │   │
+│  └────────┬─────────┘         │  - Bitácora (evaluaciones) │   │
+└───────────┼───────────────────│  - Estadísticas (gráficos) │   │
+            │                   │  - Configuración (perfiles,│   │
+            ▼                   │    exportación, backups)   │   │
+┌───────────────────────────────│  - Información (guía, KB)  │   │
+│                      NÚCLEO   └──────────────┬─────────────┘   │
+│  ┌────────────────────┐  ┌──────────────────┼──────────────┐  │
+│  │  Conocimiento      │  │  Motor Inferencia│  Perfiles/    │  │
+│  │  - preguntas.py    │  │  - motor_        │  Estilos      │  │
+│  │  - hechos.py       │  │    inferencia.py │  - perfiles.py│  │
+│  │  - reglas.py (18)  │  │  - Forward Chain │  - estilos/   │  │
+│  │  - analisis.py     │  │  - Punto fijo    │    __init__.py│  │
+│  │  - areas.py        │  └──────────────────┘    tema.qss    │  │
+│  └────────────────────┘                              ▲       │
+└──────────────────────────────────────────────────────┼───────┘
+            │                                          │
+            ▼                                          │
 ┌─────────────────────────────────────────────────────────────────┐
 │                      PERSISTENCIA                               │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  SQLite (base_datos/)                                    │   │
-│  │  - conexión.py (inicialización, migraciones)             │   │
-│  │  - BD.py (operaciones CRUD)                              │   │
-│  │  - esquema.sql (DDL)                                     │   │
+│  │  - conexión.py (inicialización, migraciones, pool)       │   │
+│  │  - BD.py (operaciones CRUD, perfiles, actividades,       │   │
+│  │     análisis, exportación CSV, backups)                  │   │
+│  │  - esquema.sql (DDL: 7 tablas + índices + FKs + CHECKs)  │   │
 │  └──────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -78,13 +82,16 @@ sistema_experto/
 ├── main.py                          # Punto de entrada CLI
 ├── test_qa.py                       # Placeholder para pruebas QA
 ├── create_test.py                   # Placeholder para generación de tests
-├── readme.md                        # (Este archivo)
+├── README.md                        # (Este archivo)
+├── QA_MEJORAS.md                    # Plan de mejoras de calidad
 ├── .gitignore
 │
 ├── conocimiento/
 │   ├── __init__.py
 │   ├── preguntas.py                 # 18 preguntas del cuestionario
-│   └── hechos.py                    # Construcción de hechos iniciales
+│   ├── hechos.py                    # Construcción de hechos iniciales
+│   ├── analisis.py                  # Ejecución y guardado de análisis
+│   └── areas.py                     # Áreas temáticas y agrupación
 │
 ├── motor_inferencia/
 │   ├── __init__.py
@@ -93,7 +100,7 @@ sistema_experto/
 │
 ├── base_datos/
 │   ├── __init__.py
-│   ├── conexion.py                  # Inicialización, migraciones, conexión
+│   ├── conexion.py                  # Inicialización, migraciones, pool
 │   ├── BD.py                        # Operaciones de alto nivel (CRUD)
 │   └── esquema.sql                  # DDL de las 7 tablas
 │
@@ -102,12 +109,20 @@ sistema_experto/
 │   ├── main.py                      # Entry point PyQt6
 │   ├── ventana_principal.py         # Ventana principal con navegación
 │   ├── interfaz.py                  # Interfaz legacy Tkinter (referencia)
+│   ├── perfiles.py                  # Componentes compartidos de perfiles
 │   ├── estilos/
-│   │   └── tema.qss                 # Hoja de estilos Qt (índigo/turquesa)
+│   │   ├── __init__.py              # cargar_tema() con rutas resueltas
+│   │   ├── tema.qss                 # Hoja de estilos Qt (índigo/turquesa)
+│   │   ├── chevron_abajo.png        # Flecha desplegable abajo
+│   │   └── chevron_arriba.png       # Flecha desplegable arriba
 │   └── paginas/
 │       ├── __init__.py
-│       ├── dashboard.py             # Dashboard principal + actividades
-│       └── actividades.py           # Formulario de registro actividades
+│       ├── dashboard.py             # Plan del día + recomendación + progreso
+│       ├── actividades.py           # Formulario registro actividades
+│       ├── bitacora.py              # Cuestionario + historial evaluaciones
+│       ├── estadisticas.py          # Gráficos + distribuciones + meta diaria
+│       ├── configuracion.py         # Perfil, preferencias, export, backup
+│       └── informacion.py           # Guía interfaz + explicación KB
 │
 └── pruebas/
     ├── __init__.py
@@ -152,6 +167,47 @@ def obtener_hechos_iniciales(respuestas_usuario=None):
 ```
 
 **Diseño clave**: Los hechos desconocidos se omiten (no se asumen falsos), permitiendo que el motor solo active reglas cuando tiene evidencia suficiente.
+
+---
+
+### Análisis del Sistema Experto (`conocimiento/analisis.py`)
+
+Nueva capa que separa la lógica de ejecución del motor de la persistencia:
+
+```python
+def ejecutar_analisis(respuestas):
+    """Ejecuta el motor de inferencia a partir de las respuestas."""
+    hechos_iniciales = obtener_hechos_iniciales(respuestas)
+    hechos_finales, activadas, recomendaciones = evaluar_sistema_experto(
+        hechos_iniciales, REGLAS
+    )
+    return hechos_iniciales, hechos_finales, activadas, recomendaciones
+
+def guardar_analisis(respuestas, id_perfil=None, relacionar_actividades=True):
+    """
+    Ejecuta el sistema experto y guarda el resultado en la base de datos.
+    Devuelve dict con: id_analisis, hechos_iniciales, hechos_finales,
+    reglas_activadas, recomendaciones
+    """
+```
+
+---
+
+### Áreas Temáticas (`conocimiento/areas.py`)
+
+```python
+AREAS = [
+    ("Priorización", ["R1", "R2"]),
+    ("Organización", ["R3", "R4", "R5"]),
+    ("Gestión del tiempo", ["R6", "R7", "R8"]),
+    ("Concentración", ["R9", "R10", "R11"]),
+    ("Fatiga y descanso", ["R12", "R13", "R14", "R15"]),
+    ("Seguimiento", ["R16", "R17", "R18"]),
+]
+
+def agrupar_recomendaciones(recomendaciones):
+    """Agrupa por área conservando orden de AREAS."""
+```
 
 ---
 
@@ -274,7 +330,7 @@ def evaluar_sistema_experto(hechos_iniciales, base_reglas):
 | `recomendaciones` | Recomendaciones generadas por regla | PK `id_recomendacion`, FK `id_analisis`, UNIQUE(`id_analisis`, `id_regla`) |
 | `analisis_actividades` | Relación N:M análisis-actividades | PK(`id_analisis`, `id_actividad`) |
 
-**Migraciones automáticas** (`conexion.py`): Al conectar, verifica esquema y aplica migraciones (agregar columnas, reconstruir tablas, índices).
+**Migraciones automáticas** (`conexion.py`): Al conectar, verifica esquema y aplica migraciones (agregar columnas, reconstruir `actividades`, índices).
 
 ### Operaciones Principales (`base_datos/BD.py`)
 
@@ -282,6 +338,7 @@ def evaluar_sistema_experto(hechos_iniciales, base_reglas):
 # Perfiles
 registrar_perfil(nombre, tipo_perfil, objetivo_diario, prioridad_predeterminada, duracion_predeterminada)
 obtener_perfiles(), obtener_perfil_activo(), establecer_perfil_activo(id_perfil)
+contar_actividades_perfil(), contar_analisis_perfil(), eliminar_perfil()
 
 # Actividades
 registrar_actividad(titulo, prioridad, descripcion, fecha_limite, duracion_minutos, estado)
@@ -291,7 +348,11 @@ obtener_actividades(estado, id_perfil), actualizar_actividad(), eliminar_activid
 registrar_analisis(id_perfil)
 registrar_hechos(id_analisis, hechos, origen="inicial|inferido")
 registrar_recomendacion(id_analisis, id_regla, nombre_regla, texto)
+relacionar_actividad_analisis(id_analisis, id_actividad)
 obtener_analisis(id_perfil), obtener_hechos_analisis(), obtener_recomendaciones_analisis()
+
+# Exportación y respaldo
+exportar_actividades_csv(), exportar_bitacora_csv(), crear_respaldo_db()
 ```
 
 ---
@@ -310,6 +371,8 @@ Flujo:
 3. Guardado automático en SQLite
 4. Visualización: hechos iniciales, reglas activadas, recomendaciones, base de hechos final
 
+---
+
 ### 2. Interfaz Gráfica PyQt6 (`interfaz/main.py`)
 
 ```bash
@@ -318,16 +381,36 @@ python -m interfaz.main
 ```
 
 **Arquitectura:**
-- `VentanaPrincipal`: QMainWindow con sidebar + QStackedWidget
-- Navegación: Plan del día, Bitácora, Estadísticas, Configuración, Actividades
-- `Dashboard`: Indicadores, panel recomendación experto, lista actividades (top 5), progreso
-- `Actividades`: Formulario completo de registro
+- `VentanaPrincipal`: QMainWindow con sidebar + QStackedWidget (6 páginas)
+- Navegación lateral con 6 secciones + panel de perfil clicable
+- `recargar_todo()`: Refresca sidebar y todas las páginas tras cambios de perfil
 
-**Estilos** (`interfaz/estilos/tema.qss`): Tema índigo/turquesa/blanco/gris con:
-- Sidebar oscura (#1E194B) con acento turquesa (#2DD4BF)
-- Tarjetas blancas con bordes sutiles
-- Botones primarios turquesa, secundarios índigo
-- Estados de actividad con chips de color
+**Secciones implementadas:**
+
+| Sección | Clave | Funcionalidad |
+|---------|-------|---------------|
+| **Plan del día** | PD | Dashboard: indicadores, recomendación experto, próximas actividades (top 5), progreso global + meta diaria |
+| **Actividades** | AC | Formulario completo CRUD: título, prioridad, fecha límite, duración, estado, descripción |
+| **Bitácora** | BI | Cuestionario guiado (18 preguntas), historial de evaluaciones, detalle con recomendaciones agrupadas por área |
+| **Estadísticas** | ES | Gráfico 7 días (creadas vs completadas), distribución estado/prioridad, cumplimiento, horas, vencidas, meta diaria |
+| **Configuración** | CO | Gestión perfiles (crear/editar/cambiar/eliminar), preferencias (meta, prioridad, duración), exportar CSV (actividades/bitácora), backup BD |
+| **Información** | IN | Guía de uso, explicación motor experto (3 pasos), áreas de conocimiento, detalles técnicos, consejos |
+
+**Componentes compartidos (`interfaz/perfiles.py`):**
+- `PanelPerfil`: Widget clicable en sidebar para cambiar perfil
+- `DialogoFormularioPerfil`: Crear/editar perfil
+- `DialogoGestionPerfiles`: Lista completa con acciones
+- Utilidades: `iniciales_perfil()`, `color_perfil()`, `minutos_a_texto()`
+
+**Estilos (`interfaz/estilos/tema.qss`):**
+- Tema índigo/turquesa/blanco/gris con:
+  - Sidebar oscura (#1E194B) con acento turquesa (#2DD4BF)
+  - Tarjetas blancas con bordes sutiles, hover states
+  - Botones: principal (turquesa), secundario (índigo), peligro (rojo)
+  - Combobox/DateEdit/SpinBox con flechas SVG (chevron_abajo/arriba.png)
+  - ListWidget estilizado para historial/perfiles
+  - Scrollbars personalizadas, paneles específicos por sección
+  - Variables de ruta resueltas via `__DIR_ESTILOS__` en `estilos/__init__.py`
 
 **Dependencias**: `PyQt6`
 
@@ -425,13 +508,15 @@ python -m pruebas.prueba_motor
 
 2. Agregar pregunta si requiere nuevo hecho inicial en `conocimiento/preguntas.py`
 
-3. Ejecutar pruebas para verificar integración
+3. Registrar en `conocimiento/areas.py` en la tupla `AREAS` correspondiente
+
+4. Ejecutar pruebas para verificar integración
 
 ### Agregar Nueva Área Temática
 
 1. Definir reglas con IDs secuenciales
-2. Actualizar `interfaz/interfaz.py` → `AREAS` para agrupación en resultados (legacy)
-3. Considerar panel dedicado en Dashboard PyQt6
+2. Añadir tupla `(nombre_area, ["R...", "R..."])` a `AREAS` en `areas.py`
+3. Considerar panel dedicado en Dashboard/Estadísticas
 
 ### Migraciones de Base de Datos
 

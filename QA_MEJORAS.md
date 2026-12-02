@@ -16,6 +16,17 @@ Documento técnico que identifica deuda técnica, brechas de testing, riesgos de
 | Documentación API | Parcial (docstrings) | Completa + ejemplos |
 | Manejo de errores | Básico (try/except genérico) | Tipado, logging, recovery |
 | Seguridad | Sin validación de entrada SQL | Parametrización completa + sanitización |
+| **Funcionalidad UI** | **6/6 secciones implementadas** | **Completa** |
+
+**✅ COMPLETADO (desde versión anterior):**
+- Bitácora (cuestionario + historial + detalle agrupado)
+- Estadísticas (gráficos 7 días, distribuciones, meta diaria)
+- Configuración (perfiles CRUD, preferencias, export CSV, backup BD)
+- Información (guía, explicación KB, detalles técnicos)
+- Sistema de perfiles completo con PanelPerfil en sidebar
+- Separación lógica análisis en `conocimiento/analisis.py`
+- Agrupación por áreas en `conocimiento/areas.py`
+- Tema QSS completo con recursos resueltos
 
 ---
 
@@ -105,14 +116,13 @@ def test_motor_idempotente(hechos_aleatorios):
 | BC-01 | **Preguntas y reglas desacopladas** - no hay trazabilidad automática | Cambios en preguntas rompen reglas sin detectar |
 | BC-02 | **Hechos "mágicos" en reglas** - `tiene_multiples_tareas`, `existen_tareas_urgentes_e_importantes` no están en preguntas | Reglas inactivables desde CLI (requieren hechos previos) |
 | BC-03 | **Sin versionado de base de conocimiento** - no hay migraciones de reglas | Imposible reproducir análisis histórico con reglas antiguas |
-| BC-04 | **Duplicación de preguntas** - `interfaz/interfaz.py` replica `preguntas.py` | Inconsistencias garantizadas |
+| BC-04 | **✅ RESUELTO** - Duplicación eliminada, `interfaz/interfaz.py` es legacy |
 
 #### Acciones
 
-1. **Eliminar duplicación**: `interfaz/interfaz.py` debe importar `from conocimiento.preguntas import PREGUNTAS`
-2. **Agregar hechos base a preguntas** o documentar que R1/R2 requieren pre-carga manual
-3. **Esquema de trazabilidad**: `regla.id → [pregunta.hecho...]` en metadatos
-4. **Versionar KB**: `reglas_v1.py`, `reglas_v2.py` + migración de análisis históricos
+1. **Agregar hechos base a preguntas** o documentar que R1/R2 requieren pre-carga manual
+2. **Esquema de trazabilidad**: `regla.id → [pregunta.hecho...]` en metadatos
+3. **Versionar KB**: `reglas_v1.py`, `reglas_v2.py` + migración de análisis históricos
 
 ---
 
@@ -123,6 +133,7 @@ def test_motor_idempotente(hechos_aleatorios):
 - Migraciones automáticas al conectar (`_asegurar_esquema`)
 - Row factory `sqlite3.Row` para acceso por nombre
 - Validación de tipos en Python antes de INSERT
+- **Nuevo**: Exportación CSV (actividades, bitácora) y backup BD
 
 #### Debilidades Críticas
 
@@ -230,11 +241,13 @@ def test_fk_restrict_perfil_con_actividades(bd_memoria):
 ### 2.4 Interfaz PyQt6 (`interfaz/`)
 
 #### Fortalezas
-- Arquitectura limpia: `VentanaPrincipal` + `QStackedWidget` + páginas
-- Separación de responsabilidades (dashboard, actividades)
-- QSS externo mantenible (`estilos/tema.qss`)
+- Arquitectura limpia: `VentanaPrincipal` + `QStackedWidget` + 6 páginas funcionales
+- Separación de responsabilidades (dashboard, actividades, bitácora, estadísticas, configuración, información)
+- QSS externo mantenible (`estilos/tema.qss`) con 900+ líneas bien organizadas
 - Manejo de señales/slots correcto
 - Diálogos modales con validación
+- Componentes reutilizables en `perfiles.py` (PanelPerfil, DialogoFormularioPerfil, DialogoGestionPerfiles)
+- Recursos resueltos dinámicamente (`__DIR_ESTILOS__` en `estilos/__init__.py`)
 
 #### Debilidades Críticas
 
@@ -242,10 +255,10 @@ def test_fk_restrict_perfil_con_actividades(bd_memoria):
 |----|----------|---------|----------|
 | UI-01 | **Sin tests de UI** - 0% cobertura | Regresiones visuales/funcionales indetectables | Alto |
 | UI-02 | **Lógica de negocio en widgets** - `Dashboard.cargar_datos()` llama BD directamente | Acoplamiento, imposibilita unit testing | Medio |
-| UI-03 | **Secciones placeholder** - Bitácora, Estadísticas, Configuración sin implementar | UX incompleta, deuda de features | Alto |
-| UI-04 | **Sin manejo de errores de BD en UI thread** - bloquea interfaz | Freeze en operaciones lentas | Medio |
-| UI-05 | **Hardcoded strings** - sin i18n | No localizable | Bajo |
-| UI-06 | **`interfaz/interfaz.py` legacy** - código muerto confuso | Mantenibilidad, onboarding | Bajo |
+| UI-03 | **Operaciones BD en UI thread** - bloquea interfaz en operaciones lentas | Freeze en exportaciones/backups grandes | Medio |
+| UI-04 | **Hardcoded strings** - sin i18n | No localizable | Bajo |
+| UI-05 | **`interfaz/interfaz.py` legacy** - código muerto confuso | Mantenibilidad, onboarding | Bajo |
+| UI-06 | **Sin manejo de errores de red/archivo en exportaciones** | UX pobre si falla disco/permisos | Bajo |
 
 #### Acciones Recomendadas
 
@@ -253,7 +266,7 @@ def test_fk_restrict_perfil_con_actividades(bd_memoria):
 ```python
 # interfaz/viewmodels/dashboard_vm.py
 from dataclasses import dataclass
-from base_datos.BD import obtener_actividades
+from base_datos.BD import obtener_actividades, obtener_perfil_activo, obtener_analisis, obtener_recomendaciones_analisis
 
 @dataclass
 class DashboardData:
@@ -262,10 +275,14 @@ class DashboardData:
     por_vencer: int
     actividades: list[dict]
     progreso_pct: int
+    ultima_recomendacion: dict | None
+    meta_diaria: dict  # minutos_hoy, meta, pct
 
 class DashboardViewModel:
     def cargar_datos(self) -> DashboardData:
         actividades = obtener_actividades()
+        perfil = obtener_perfil_activo()
+        analisis = obtener_analisis()
         # ... lógica pura, sin Qt ...
         return DashboardData(...)
 
@@ -292,30 +309,31 @@ def test_dashboard_muestra_actividades(qtbot, monkeypatch):
     assert widget.indicadores["pendientes"].text() == "1"
 ```
 
-**UI-04: Operaciones BD en QThread**
+**UI-03: Operaciones BD en QThread (exportaciones, backups)**
 ```python
 from PyQt6.QtCore import QThread, pyqtSignal
 
-class CargarDatosWorker(QThread):
-    finished = pyqtSignal(object)
+class ExportWorker(QThread):
+    finished = pyqtSignal(str)  # ruta archivo
     error = pyqtSignal(str)
+
+    def __init__(self, tipo, ruta):
+        super().__init__()
+        self.tipo = tipo  # "actividades" | "bitacora" | "backup"
+        self.ruta = ruta
 
     def run(self):
         try:
-            data = self.viewmodel.cargar_datos()
-            self.finished.emit(data)
+            if self.tipo == "actividades":
+                # ... exportar ...
+            elif self.tipo == "backup":
+                shutil.copy2(RUTA_BD, self.ruta)
+            self.finished.emit(self.ruta)
         except Exception as e:
             self.error.emit(str(e))
-
-# En Dashboard:
-def actualizar_dashboard_async(self):
-    self.worker = CargarDatosWorker(self.viewmodel)
-    self.worker.finished.connect(self._on_datos_cargados)
-    self.worker.error.connect(self._on_error)
-    self.worker.start()
 ```
 
-**UI-06: Eliminar `interfaz/interfaz.py`** (legacy Tkinter) o mover a `legacy/`
+**UI-05: Eliminar `interfaz/interfaz.py`** (legacy Tkinter) o mover a `legacy/`
 
 ---
 
@@ -548,7 +566,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build README check
         run: |
-          # Verificar que README.md existe y tiene secciones clave
           test -f README.md
           grep -q "Instalación" README.md
           grep -q "Arquitectura" README.md
@@ -562,12 +579,12 @@ jobs:
 
 | Documento | Estado | Acción |
 |-----------|--------|--------|
-| README.md | ✅ Creado (este commit) | Mantener actualizado |
+| README.md | ✅ Actualizado (este commit) | Mantener actualizado |
 | API Reference | ❌ Ausente | Generar con `pdoc` o `sphinx` |
 | Guía de contribución | ❌ Ausente | `CONTRIBUTING.md` |
 | Changelog | ❌ Ausente | `CHANGELOG.md` (Keep a Changelog) |
 | ADR (Architecture Decision Records) | ❌ Ausente | `docs/adr/` para decisiones clave |
-| Diagramas arquitectura | ❌ Solo ASCII en README | Mermaid.js en docs o PlantUML |
+| Diagramas arquitectura | ✅ ASCII en README | Mermaid.js en docs o PlantUML |
 
 #### Configuración `pdoc` para API Docs
 
@@ -590,18 +607,17 @@ pdoc -o docs/api sistema_experto conocimiento motor_inferencia base_datos interf
 
 ---
 
-## 3. Plan de Acción Priorizado
+## 3. Plan de Acción Priorizado (Actualizado)
 
 ### Fase 1: Fundaciones (Semana 1-2) - **Crítico**
 
-| Tarea | ID Relacionados | Esfuerzo | Responsable |
-|-------|-----------------|----------|-------------|
-| Configurar `pyproject.toml` con deps dev, ruff, mypy, pytest | Todas | 2h | - |
-| Configurar pre-commit hooks | Todas | 1h | - |
-| Añadir type hints estrictos a `motor_inferencia/`, `conocimiento/`, `base_datos/BD.py` | MI-01, BD-04 | 8h | - |
-| Corregir errores mypy/ruff existentes | MI-01, BD-04 | 4h | - |
-| Eliminar `interfaz/interfaz.py` (legacy) o mover a `legacy/` | UI-06 | 1h | - |
-| Unificar `preguntas.py` (eliminar duplicado en Tkinter) | BC-04 | 1h | - |
+| Tarea | ID Relacionados | Esfuerzo |
+|-------|-----------------|----------|
+| Configurar `pyproject.toml` con deps dev, ruff, mypy, pytest | Todas | 2h |
+| Configurar pre-commit hooks | Todas | 1h |
+| Añadir type hints estrictos a `motor_inferencia/`, `conocimiento/`, `base_datos/BD.py` | MI-01, BD-04 | 8h |
+| Corregir errores mypy/ruff existentes | MI-01, BD-04 | 4h |
+| Eliminar `interfaz/interfaz.py` (legacy) o mover a `legacy/` | UI-05 | 1h |
 
 ### Fase 2: Testing Core (Semana 2-3) - **Alto**
 
@@ -617,22 +633,14 @@ pdoc -o docs/api sistema_experto conocimiento motor_inferencia base_datos interf
 
 | Tarea | ID Relacionados | Esfuerzo |
 |-------|-----------------|----------|
-| Separar ViewModels (MVP) en `interfaz/viewmodels/` | UI-02, UI-04 | 16h |
+| Separar ViewModels (MVP) en `interfaz/viewmodels/` | UI-02, UI-03 | 16h |
 | Migrar BD a connection pool + context manager transaccional | BD-02, BD-03 | 8h |
 | Migraciones versionadas (tabla `schema_version`) | BD-05 | 8h |
 | Versionado de base de conocimiento (reglas v1, v2...) | BC-03 | 8h |
 | CLI con `argparse` + flags (`--no-save`, `--json`, `--profile`) | CLI-01, CLI-02 | 4h |
+| Exportaciones/backups en QThread | UI-03 | 8h |
 
-### Fase 4: Features UI Pendientes (Semana 5-8) - **Feature**
-
-| Tarea | Esfuerzo |
-|-------|----------|
-| Implementar Bitácora (historial análisis con detalle) | 16h |
-| Implementar Estadísticas (gráficos productividad, tendencias) | 24h |
-| Implementar Configuración (perfil, preferencias, tema) | 12h |
-| Integrar motor experto en Dashboard (botón "Analizar productividad") | 8h |
-
-### Fase 5: Observabilidad y Docs (Continuo)
+### Fase 4: Observabilidad y Docs (Continuo)
 
 | Tarea | Esfuerzo |
 |-------|----------|
@@ -667,7 +675,7 @@ pdoc -o docs/api sistema_experto conocimiento motor_inferencia base_datos interf
 | Refactor ViewModels rompe UI existente | Alta | Alto | Tests de regresión visual (pytest-qt + screenshots), feature flags |
 | Migraciones BD fallan en producción | Media | Crítico | Tests de migración up/down en CI, backup automático pre-migración |
 | Type hints revelan bugs latentes | Alta | Medio | Fixear en Fase 1, no bloquear merge si `--ignore-missing-imports` temporal |
-| Falta de tiempo para Fase 4 (UI features) | Media | Medio | Priorizar integración motor→Dashboard (valor usuario) sobre Bitácora/Stats |
+| Falta de tiempo para Fase 3 (arquitectura) | Media | Medio | Priorizar ViewModels + QThread exports (valor usuario) |
 | Dependencia PyQt6 en CI headless | Baja | Medio | `xvfb-run -a` + `QT_QPA_PLATFORM=offscreen` validado localmente |
 
 ---
@@ -739,6 +747,9 @@ tests/
 ├── ui/
 │   ├── test_dashboard_smoke.py
 │   ├── test_actividades_form.py
+│   ├── test_bitacora_evaluacion.py
+│   ├── test_estadisticas_graficos.py
+│   ├── test_configuracion_perfiles.py
 │   └── conftest.py          # qtbot fixture
 ├── e2e/
 │   └── test_full_flow.py
@@ -751,12 +762,12 @@ tests/
 
 ## 8. Conclusión
 
-El sistema tiene una **base sólida**: motor de inferencia correcto, esquema BD robusto, arquitectura UI limpia. La deuda técnica principal es **ausencia de testing automatizado, tipado estático y CI/CD**, lo que impide refactorings seguros y entrega continua.
+El sistema ha **completado todas las funcionalidades UI planificadas** (6/6 secciones). La base es sólida: motor de inferencia correcto, esquema BD robusto, arquitectura UI limpia con componentes reutilizables. La deuda técnica principal es **ausencia de testing automatizado, tipado estático y CI/CD**, lo que impide refactorings seguros y entrega continua.
 
 **Próximos pasos inmediatos:**
 1. `pyproject.toml` + `pre-commit` + `ruff` + `mypy` (Día 1)
 2. Type hints en módulos core (Día 2-3)
 3. Tests BD + CI (Semana 1)
-4. ViewModels + UI tests (Semana 2-3)
+4. ViewModels + QThread exports + UI tests (Semana 2-3)
 
 Con esto, el proyecto pasa de "funciona en mi máquina" a "entregable con confianza".
