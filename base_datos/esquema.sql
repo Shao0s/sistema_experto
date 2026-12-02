@@ -2,20 +2,66 @@
 -- Sistema Experto de Productividad
 -- Diseño de la base de datos (SQLite)
 --
--- Tablas: actividades, analisis, hechos_analisis, recomendaciones,
---         analisis_actividades
+-- Tablas: perfiles, configuracion, actividades, analisis, hechos_analisis,
+--         recomendaciones, analisis_actividades
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
 
 
 -- ----------------------------------------------------------------------------
--- 1. ACTIVIDADES
+-- 1. PERFILES DE USUARIO
+-- Cada perfil conserva sus propias actividades, análisis y preferencias.
+-- ----------------------------------------------------------------------------
+CREATE TABLE perfiles (
+    id_perfil                INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    nombre                   TEXT    NOT NULL
+                             CHECK (TRIM(nombre) <> ''),
+
+    tipo_perfil              TEXT    NOT NULL DEFAULT 'Personal'
+                             CHECK (tipo_perfil IN (
+                                 'Personal', 'Estudiante', 'Profesional',
+                                 'Emprendedor', 'Otro'
+                             )),
+
+    objetivo_diario          INTEGER NOT NULL DEFAULT 120
+                             CHECK (objetivo_diario BETWEEN 0 AND 1440),
+
+    prioridad_predeterminada TEXT    NOT NULL DEFAULT 'media'
+                             CHECK (prioridad_predeterminada IN ('alta', 'media', 'baja')),
+
+    duracion_predeterminada  INTEGER NOT NULL DEFAULT 30
+                             CHECK (duracion_predeterminada BETWEEN 1 AND 1440),
+
+    fecha_creacion           TEXT    NOT NULL
+                             DEFAULT (datetime('now', 'localtime'))
+                             CHECK (fecha_creacion GLOB
+                                    '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]')
+);
+
+
+-- ----------------------------------------------------------------------------
+-- 2. CONFIGURACION
+-- Preferencias generales de la aplicación (perfil activo, confirmaciones...).
+-- ----------------------------------------------------------------------------
+CREATE TABLE configuracion (
+    clave TEXT PRIMARY KEY
+          CHECK (TRIM(clave) <> ''),
+
+    valor TEXT NOT NULL
+);
+
+
+-- ----------------------------------------------------------------------------
+-- 3. ACTIVIDADES
 -- Tareas del usuario: titulo, descripcion, fecha de creacion, fecha limite,
--- prioridad, estado y duracion.
+-- prioridad, estado y duracion. Cada actividad pertenece a un perfil.
 -- ----------------------------------------------------------------------------
 CREATE TABLE actividades (
     id_actividad     INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    id_perfil        INTEGER NOT NULL DEFAULT 1,
 
     titulo           TEXT    NOT NULL
                      CHECK (TRIM(titulo) <> ''),
@@ -32,6 +78,11 @@ CREATE TABLE actividades (
                      CHECK (fecha_limite IS NULL OR
                             fecha_limite GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
 
+    fecha_completado TEXT
+                     CHECK (fecha_completado IS NULL OR
+                            fecha_completado GLOB
+                            '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]'),
+
     prioridad        TEXT    NOT NULL
                      CHECK (prioridad IN ('alta', 'media', 'baja')),
 
@@ -44,33 +95,45 @@ CREATE TABLE actividades (
     -- La fecha limite no puede ser anterior al dia en que se registro la actividad.
     CHECK (fecha_limite IS NULL OR fecha_limite >= date(fecha_creacion)),
 
-    -- Evita registrar dos veces la misma actividad con la misma fecha limite.
-    UNIQUE (titulo, fecha_limite)
+    -- Evita registrar dos veces la misma actividad en un mismo perfil.
+    UNIQUE (id_perfil, titulo, fecha_limite),
+
+    FOREIGN KEY (id_perfil) REFERENCES perfiles (id_perfil)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 );
 
+CREATE INDEX idx_actividades_perfil       ON actividades (id_perfil);
 CREATE INDEX idx_actividades_estado       ON actividades (estado);
 CREATE INDEX idx_actividades_prioridad    ON actividades (prioridad);
 CREATE INDEX idx_actividades_fecha_limite ON actividades (fecha_limite);
 
 
 -- ----------------------------------------------------------------------------
--- 2. ANALISIS
+-- 4. ANALISIS
 -- Un registro por cada ejecucion del sistema experto.
 -- ----------------------------------------------------------------------------
 CREATE TABLE analisis (
     id_analisis    INTEGER PRIMARY KEY AUTOINCREMENT,
 
+    id_perfil      INTEGER NOT NULL DEFAULT 1,
+
     fecha_analisis TEXT    NOT NULL
                    DEFAULT (datetime('now', 'localtime'))
                    CHECK (fecha_analisis GLOB
-                          '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]')
+                          '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]'),
+
+    FOREIGN KEY (id_perfil) REFERENCES perfiles (id_perfil)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_analisis_fecha ON analisis (fecha_analisis);
+CREATE INDEX idx_analisis_perfil ON analisis (id_perfil);
+CREATE INDEX idx_analisis_fecha  ON analisis (fecha_analisis);
 
 
 -- ----------------------------------------------------------------------------
--- 3. HECHOS_ANALISIS
+-- 5. HECHOS_ANALISIS
 -- Hechos usados y generados en cada analisis: nombre, valor y origen.
 -- ----------------------------------------------------------------------------
 CREATE TABLE hechos_analisis (
@@ -101,7 +164,7 @@ CREATE INDEX idx_hechos_origen ON hechos_analisis (origen);
 
 
 -- ----------------------------------------------------------------------------
--- 4. RECOMENDACIONES
+-- 6. RECOMENDACIONES
 -- Recomendaciones generadas en cada analisis y la regla que las origino.
 -- ----------------------------------------------------------------------------
 CREATE TABLE recomendaciones (
@@ -132,7 +195,7 @@ CREATE INDEX idx_recomendaciones_regla ON recomendaciones (id_regla);
 
 
 -- ----------------------------------------------------------------------------
--- 5. ANALISIS_ACTIVIDADES
+-- 7. ANALISIS_ACTIVIDADES
 -- Relacion entre los analisis realizados y las actividades evaluadas.
 -- ----------------------------------------------------------------------------
 CREATE TABLE analisis_actividades (

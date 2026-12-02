@@ -13,7 +13,7 @@ QMainWindow {
 
 QWidget {
     color: #252442;
-    font-family: "Noto Sans";
+    font-family: "Segoe UI";
     font-size: 12px;
 }
 
@@ -323,10 +323,9 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-    image: none;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #64748B;
+    image: url("__DIR_ESTILOS__/chevron_abajo.png");
+    width: 12px;
+    height: 12px;
 }
 
 QComboBox QAbstractItemView {
@@ -374,12 +373,10 @@ QDateEdit::drop-down {
 }
 
 QDateEdit::down-arrow {
-    image: none;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #64748B;
+    image: url("__DIR_ESTILOS__/chevron_abajo.png");
+    width: 12px;
+    height: 12px;
 }
-
 
 /* ===== SELECTOR DE TIEMPO ===== */
 
@@ -404,19 +401,16 @@ QSpinBox::down-button:hover {
 }
 
 QSpinBox::up-arrow {
-    image: none;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-bottom: 4px solid #64748B;
+    image: url("__DIR_ESTILOS__/chevron_arriba.png");
+    width: 9px;
+    height: 9px;
 }
 
 QSpinBox::down-arrow {
-    image: none;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 4px solid #64748B;
+    image: url("__DIR_ESTILOS__/chevron_abajo.png");
+    width: 9px;
+    height: 9px;
 }
-
 
 /* ===== BOTONES GENERALES ===== */
 
@@ -589,4 +583,334 @@ QPushButton#boton_cancelar_dialogo {
 
 QPushButton#boton_cancelar_dialogo:hover {
     background-color: #C7D2FE;
+}
+
+
+/* ===== PERFIL EN LA BARRA LATERAL ===== */
+
+QFrame#panel_perfil {
+    background-color: #2A2560;
+    border: 1px solid #3A3470;
+    border-radius: 12px;
+}
+
+QFrame#panel_perfil:hover {
+    background-color: #373263;
+    border: 1px solid #514B83;
+}
+
+
+/* ===== BOTONES SECUNDARIOS Y DE PELIGRO ===== */
+
+QPushButton#boton_secundario {
+    background-color: #EEF2FF;
+    color: #3730A3;
+    border: 1px solid #C7D2FE;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: bold;
+}
+
+QPushButton#boton_secundario:hover {
+    background-color: #E0E7FF;
+    border-color: #A5B4FC;
+}
+
+QPushButton#boton_secundario:pressed {
+    background-color: #C7D2FE;
+}
+
+QPushButton#boton_peligro {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: bold;
+}
+
+QPushButton#boton_peligro:hover {
+    background-color: #FECACA;
+    border-color: #FCA5A5;
+}
+
+QPushButton#boton_peligro:disabled {
+    background-color: #F8FAFC;
+    color: #CBD5E1;
+    border-color: #E5E7EB;
+}
+
+
+/* ===== SEPARADORES ===== */
+
+QFrame#separador_horizontal {
+    background-color: #E5E7EB;
+    border: none;
+}
+
+
+/* ===== CUESTIONARIO DEL SISTEMA EXPERTO ===== */
+
+QFrame#panel_pregunta {
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+}
+
+QLabel#pregunta_evaluacion {
+    color: #1E1B4B;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+
+/* ===== HISTORIAL Y LISTAS ===== */
+
+QListWidget#lista_analisis,
+QListWidget#lista_perfiles {
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 6px;
+    outline: none;
+}
+
+QListWidget#lista_analisis::item,
+QListWidget#lista_perfiles::item {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin: 2px 0;
+}
+
+QListWidget#lista_analisis::item:hover,
+QListWidget#lista_perfiles::item:hover {
+    background-color: #F1F5F9;
+    color: #1E1B4B;
+}
+
+QListWidget#lista_analisis::item:selected,
+QListWidget#lista_perfiles::item:selected {
+    background-color: #CCFBF1;
+    color: #134E4A;
+    border: 1px solid #2DD4BF;
+}
+
+QListWidget#lista_analisis::item:disabled {
+    background-color: #F8FAFC;
+    color: #94A3B8;
+    border: 1px solid #E5E7EB;
+}
+
+
+/* ===== RECOMENDACIONES DE LA BITÁCORA ===== */
+
+QLabel#titulo_area {
+    color: #0F766E;
+    font-size: 11px;
+    font-weight: bold;
+    padding-top: 5px;
+}
+
+QFrame#fila_recomendacion {
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+}
+
+QLabel#insignia_regla {
+    background-color: #E0E7FF;
+    color: #3730A3;
+    border-radius: 7px;
+    padding: 5px 7px;
+    min-width: 26px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+QLabel#nombre_recomendacion {
+    color: #1E1B4B;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+QLabel#texto_recomendacion_item {
+    color: #64748B;
+    font-size: 11px;
+}
+
+
+/* ===== ESTADÍSTICAS ===== */
+
+QLabel#etiqueta_distribucion {
+    color: #475569;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QLabel#valor_distribucion {
+    color: #0F766E;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QProgressBar#barra_distribucion {
+    background-color: #E2E8F0;
+    border: none;
+    border-radius: 4px;
+    text-align: center;
+}
+
+
+/* ===== CONFIGURACIÓN ===== */
+
+QLabel#nombre_perfil_config {
+    color: #1E1B4B;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#ruta_base_datos {
+    background-color: #F8FAFC;
+    color: #475569;
+    border: 1px solid #E5E7EB;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 10px;
+}
+
+QCheckBox {
+    color: #334155;
+    spacing: 8px;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #2DD4BF;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #2DD4BF;
+    border: 2px solid #0F766E;
+}
+
+
+/* ===== INFORMACIÓN ===== */
+
+QFrame#panel_info_destacado {
+    background-color: #1E194B;
+    border: none;
+    border-radius: 14px;
+}
+
+QLabel#icono_info {
+    background-color: #2DD4BF;
+    color: #1E1B4B;
+    border-radius: 22px;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#titulo_info_destacado {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#texto_info_destacado {
+    color: #C7D2FE;
+    font-size: 12px;
+}
+
+QFrame#tarjeta_info {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+}
+
+QLabel#insignia_seccion {
+    background-color: #E0E7FF;
+    color: #3730A3;
+    border-radius: 8px;
+    padding: 7px 9px;
+    min-width: 26px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+QLabel#texto_info {
+    color: #475569;
+    font-size: 11px;
+}
+
+QLabel#subtitulo_fuerte {
+    color: #1E1B4B;
+    font-size: 12px;
+    font-weight: bold;
+    padding-top: 4px;
+}
+
+QFrame#area_conocimiento {
+    background-color: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    border-radius: 9px;
+}
+
+QLabel#nombre_area {
+    color: #1E1B4B;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+/* ===== ZONAS CON DESPLAZAMIENTO ===== */
+
+QScrollArea {
+    border: none;
+    background: transparent;
+}
+
+/* El widget interno del área de desplazamiento hereda el fondo del panel. */
+QScrollArea > QWidget > QWidget {
+    background-color: transparent;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #CBD5E1;
+    min-height: 30px;
+    border-radius: 4px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #94A3B8;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
 }

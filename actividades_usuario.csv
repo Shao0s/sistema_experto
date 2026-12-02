@@ -1,0 +1,6 @@
+﻿ID;Título;Descripción;Prioridad;Estado;Fecha límite;Duración (min);Fecha de creación;Fecha de finalización
+13;No Due Date;Desc;media;pendiente;;;2026-12-02 15:05:29;
+12;Due in 4 days;Desc;alta;pendiente;2026-12-06;60;2026-12-02 15:05:29;
+11;Due in 3 days;Desc;baja;pendiente;2026-12-05;45;2026-12-02 15:05:29;
+10;Due Tomorrow;Desc;media;pendiente;2026-12-03;30;2026-12-02 15:05:29;
+9;Due Today;Desc;alta;pendiente;2026-12-02;60;2026-12-02 15:05:29;

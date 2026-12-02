@@ -19,7 +19,10 @@ from PyQt6.QtWidgets import (
 
 from PyQt6.QtCore import QDate
 
-from base_datos.BD import registrar_actividad
+from base_datos.BD import (
+    obtener_perfil_activo,
+    registrar_actividad,
+)
 
 
 class Actividades(QWidget):
@@ -28,6 +31,7 @@ class Actividades(QWidget):
         super().__init__()
 
         self.construir_interfaz()
+        self.aplicar_predeterminados()
 
     def construir_interfaz(self):
 
@@ -41,13 +45,13 @@ class Actividades(QWidget):
         titulo = QLabel("Gestión de actividades")
         titulo.setObjectName("titulo")
 
-        descripcion = QLabel(
+        self.etiqueta_perfil = QLabel(
             "Registra y organiza tus actividades."
         )
-        descripcion.setObjectName("subtitulo")
+        self.etiqueta_perfil.setObjectName("subtitulo")
 
         encabezado.addWidget(titulo)
-        encabezado.addWidget(descripcion)
+        encabezado.addWidget(self.etiqueta_perfil)
 
         principal.addLayout(encabezado)
 
@@ -134,7 +138,11 @@ class Actividades(QWidget):
         self.boton_guardar = QPushButton("Guardar actividad")
         self.boton_guardar.setObjectName("accion_principal")
 
+        self.boton_limpiar = QPushButton("Limpiar formulario")
+        self.boton_limpiar.setObjectName("boton_secundario")
+
         botones.addWidget(self.boton_guardar)
+        botones.addWidget(self.boton_limpiar)
         botones.addStretch()
 
         layout_formulario.addLayout(campos)
@@ -146,6 +154,9 @@ class Actividades(QWidget):
         # CONEXIONES
         self.boton_guardar.clicked.connect(
             self.guardar_actividad
+        )
+        self.boton_limpiar.clicked.connect(
+            self.limpiar_formulario
         )
 
 
@@ -181,7 +192,8 @@ class Actividades(QWidget):
                 prioridad=prioridad,
                 descripcion=descripcion or None,
                 fecha_limite=fecha_limite,
-                duracion_minutos=duracion or None
+                duracion_minutos=duracion or None,
+                estado=self.campo_estado.currentText()
             )
 
             QMessageBox.information(
@@ -216,7 +228,48 @@ class Actividades(QWidget):
 
         self.campo_titulo.clear()
         self.campo_descripcion.clear()
-        self.campo_prioridad.setCurrentIndex(0)
-        self.campo_fecha.setDate(QDate.currentDate())
-        self.campo_duracion.setValue(0)
         self.campo_estado.setCurrentIndex(0)
+        self.aplicar_predeterminados()
+
+    # =====================================================
+    # PREFERENCIAS DEL PERFIL
+    # =====================================================
+
+    def aplicar_predeterminados(self):
+        """Aplica la prioridad y duración habituales del perfil."""
+
+        perfil = obtener_perfil_activo()
+
+        prioridad = (
+            perfil["prioridad_predeterminada"]
+            if perfil is not None else "media"
+        )
+        duracion = (
+            perfil["duracion_predeterminada"]
+            if perfil is not None else 30
+        )
+
+        indice = self.campo_prioridad.findText(prioridad)
+
+        if indice >= 0:
+            self.campo_prioridad.setCurrentIndex(indice)
+
+        self.campo_fecha.setDate(QDate.currentDate())
+        self.campo_duracion.setValue(duracion)
+
+    def al_mostrar(self):
+        """Actualiza la información del perfil activo."""
+
+        perfil = obtener_perfil_activo()
+
+        if perfil is not None:
+            self.etiqueta_perfil.setText(
+                f"Registra y organiza las actividades del perfil "
+                f"{perfil['nombre']}."
+            )
+
+        if (
+            not self.campo_titulo.text().strip()
+            and not self.campo_descripcion.toPlainText().strip()
+        ):
+            self.aplicar_predeterminados()

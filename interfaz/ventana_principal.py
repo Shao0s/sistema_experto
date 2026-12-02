@@ -11,8 +11,15 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 
+from base_datos.BD import obtener_perfil_activo
+
 from .paginas.dashboard import Dashboard
 from .paginas.actividades import Actividades
+from .paginas.bitacora import Bitacora
+from .paginas.estadisticas import Estadisticas
+from .paginas.configuracion import Configuracion
+from .paginas.informacion import Informacion
+from .perfiles import DialogoGestionPerfiles, PanelPerfil
 
 
 class VentanaPrincipal(QMainWindow):
@@ -26,6 +33,7 @@ class VentanaPrincipal(QMainWindow):
 
         self.botones = {}
         self.paginas = {}
+        self.panel_perfil = None
 
         self.construir_interfaz()
 
@@ -44,11 +52,11 @@ class VentanaPrincipal(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(190)
+        sidebar.setFixedWidth(200)
 
         layout_sidebar = QVBoxLayout(sidebar)
         layout_sidebar.setContentsMargins(14, 22, 14, 18)
-        layout_sidebar.setSpacing(10)
+        layout_sidebar.setSpacing(8)
 
         # IDENTIDAD
 
@@ -65,15 +73,17 @@ class VentanaPrincipal(QMainWindow):
         identidad.addWidget(nombre)
 
         layout_sidebar.addLayout(identidad)
-        layout_sidebar.addSpacing(25)
+        layout_sidebar.addSpacing(22)
 
         # NAVEGACIÓN
 
         secciones = [
             ("Plan del día", "PD"),
+            ("Actividades", "AC"),
             ("Bitácora", "BI"),
             ("Estadísticas", "ES"),
-            ("Configuración", "CO")
+            ("Configuración", "CO"),
+            ("Información", "IN"),
         ]
 
         for nombre_seccion, iniciales in secciones:
@@ -106,29 +116,14 @@ class VentanaPrincipal(QMainWindow):
         layout_sidebar.addWidget(separador)
         layout_sidebar.addSpacing(10)
 
-        perfil = QHBoxLayout()
-        perfil.setSpacing(9)
+        self.panel_perfil = PanelPerfil(
+            obtener_perfil_activo()
+        )
+        self.panel_perfil.clicked.connect(
+            self.gestionar_perfiles
+        )
 
-        avatar = QLabel("U")
-        avatar.setObjectName("avatar_usuario")
-        avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        informacion_perfil = QVBoxLayout()
-        informacion_perfil.setSpacing(2)
-
-        usuario = QLabel("Usuario")
-        usuario.setObjectName("nombre_usuario")
-
-        tipo_usuario = QLabel("Perfil de usuario")
-        tipo_usuario.setObjectName("subtitulo_usuario")
-
-        informacion_perfil.addWidget(usuario)
-        informacion_perfil.addWidget(tipo_usuario)
-
-        perfil.addWidget(avatar)
-        perfil.addLayout(informacion_perfil)
-
-        layout_sidebar.addLayout(perfil)
+        layout_sidebar.addWidget(self.panel_perfil)
 
         # ==========================================
         # ÁREA PRINCIPAL
@@ -148,6 +143,9 @@ class VentanaPrincipal(QMainWindow):
         self.dashboard.boton_agregar.clicked.connect(
             lambda: self.mostrar_seccion("Actividades")
         )
+        self.dashboard.boton_recomendacion.clicked.connect(
+            lambda: self.mostrar_seccion("Bitácora")
+        )
 
         self.paginas["Plan del día"] = self.dashboard
         self.paginas_widget.addWidget(self.dashboard)
@@ -159,33 +157,37 @@ class VentanaPrincipal(QMainWindow):
         self.paginas["Actividades"] = self.actividades
         self.paginas_widget.addWidget(self.actividades)
 
-        # OTRAS SECCIONES
+        # BITÁCORA
 
-        otras_secciones = [
-            "Bitácora",
-            "Estadísticas",
-            "Configuración"
-        ]
+        self.bitacora = Bitacora()
 
-        for seccion in otras_secciones:
+        self.paginas["Bitácora"] = self.bitacora
+        self.paginas_widget.addWidget(self.bitacora)
 
-            pagina = QWidget()
-            layout_pagina = QVBoxLayout(pagina)
+        # ESTADÍSTICAS
 
-            titulo = QLabel(seccion)
-            titulo.setObjectName("titulo")
+        self.estadisticas = Estadisticas()
 
-            descripcion = QLabel(
-                "Esta sección estará disponible próximamente."
-            )
-            descripcion.setObjectName("subtitulo")
+        self.paginas["Estadísticas"] = self.estadisticas
+        self.paginas_widget.addWidget(self.estadisticas)
 
-            layout_pagina.addWidget(titulo)
-            layout_pagina.addWidget(descripcion)
-            layout_pagina.addStretch()
+        # CONFIGURACIÓN
 
-            self.paginas[seccion] = pagina
-            self.paginas_widget.addWidget(pagina)
+        self.configuracion = Configuracion(
+            al_cambiar=self.recargar_todo
+        )
+
+        self.paginas["Configuración"] = self.configuracion
+        self.paginas_widget.addWidget(self.configuracion)
+
+        # INFORMACIÓN
+
+        self.informacion = Informacion(
+            navegar=self.mostrar_seccion
+        )
+
+        self.paginas["Información"] = self.informacion
+        self.paginas_widget.addWidget(self.informacion)
 
         layout_contenido.addWidget(self.paginas_widget)
 
@@ -207,8 +209,10 @@ class VentanaPrincipal(QMainWindow):
 
         self.paginas_widget.setCurrentWidget(pagina)
 
-        if nombre == "Plan del día":
-            self.dashboard.actualizar_dashboard()
+        al_mostrar = getattr(pagina, "al_mostrar", None)
+
+        if callable(al_mostrar):
+            al_mostrar()
 
         for nombre_boton, boton in self.botones.items():
 
@@ -219,3 +223,31 @@ class VentanaPrincipal(QMainWindow):
             boton.style().unpolish(boton)
             boton.style().polish(boton)
             boton.update()
+
+    # ==========================================
+    # PERFILES
+    # ==========================================
+
+    def gestionar_perfiles(self):
+        dialogo = DialogoGestionPerfiles(self)
+        dialogo.exec()
+
+        if dialogo.hubo_cambios:
+            self.recargar_todo()
+
+    def actualizar_panel_perfil(self):
+        perfil = obtener_perfil_activo()
+
+        if perfil is not None and self.panel_perfil is not None:
+            self.panel_perfil.actualizar(perfil)
+
+    def recargar_todo(self):
+        """Refresca la barra lateral y todas las páginas."""
+
+        self.actualizar_panel_perfil()
+
+        for pagina in self.paginas.values():
+            al_mostrar = getattr(pagina, "al_mostrar", None)
+
+            if callable(al_mostrar):
+                al_mostrar()

@@ -23,10 +23,26 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QDate
 
 from base_datos.BD import (
-    obtener_actividades,
     actualizar_actividad,
-    eliminar_actividad
+    confirmar_eliminaciones,
+    eliminar_actividad,
+    obtener_actividades,
+    obtener_analisis,
+    obtener_perfil_activo,
+    obtener_recomendaciones_analisis,
 )
+
+
+def _fecha_breve(fecha):
+    """Convierte una fecha SQLite en un texto breve."""
+
+    if not fecha:
+        return "Sin fecha"
+
+    try:
+        return f"{fecha[8:10]}/{fecha[5:7]}/{fecha[0:4]} {fecha[11:16]}"
+    except (IndexError, TypeError):
+        return fecha
 
 
 class FilaActividad(QFrame):
@@ -160,15 +176,15 @@ class Dashboard(QWidget):
         informacion = QVBoxLayout()
         informacion.setSpacing(4)
 
-        titulo = QLabel("Hola, organicemos tu día.")
-        titulo.setObjectName("titulo")
+        self.etiqueta_saludo = QLabel("Hola, organicemos tu día.")
+        self.etiqueta_saludo.setObjectName("titulo")
 
         fecha = QLabel(
             QDate.currentDate().toString("dddd, dd/MM/yyyy")
         )
         fecha.setObjectName("subtitulo")
 
-        informacion.addWidget(titulo)
+        informacion.addWidget(self.etiqueta_saludo)
         informacion.addWidget(fecha)
 
         encabezado.addLayout(informacion)
@@ -311,8 +327,19 @@ class Dashboard(QWidget):
         informacion.addWidget(self.etiqueta_recomendacion)
         informacion.addWidget(self.etiqueta_estado_recomendacion)
 
+        self.boton_recomendacion = QPushButton("Ver bitácora")
+        self.boton_recomendacion.setObjectName("boton_secundario")
+        self.boton_recomendacion.setCursor(
+            Qt.CursorShape.PointingHandCursor
+        )
+
         layout.addWidget(icono)
         layout.addLayout(informacion, 1)
+        layout.addWidget(
+            self.boton_recomendacion,
+            0,
+            Qt.AlignmentFlag.AlignVCenter,
+        )
 
         return panel
 
@@ -652,18 +679,19 @@ class Dashboard(QWidget):
         if self.id_actividad_seleccionada is None:
             return
 
-        respuesta = QMessageBox.question(
-            self,
-            "Confirmar eliminación",
-            "¿Estás seguro de que deseas eliminar "
-            "la actividad seleccionada?",
-            QMessageBox.StandardButton.Yes
-            | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
+        if confirmar_eliminaciones():
+            respuesta = QMessageBox.question(
+                self,
+                "Confirmar eliminación",
+                "¿Estás seguro de que deseas eliminar "
+                "la actividad seleccionada?",
+                QMessageBox.StandardButton.Yes
+                | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
 
-        if respuesta != QMessageBox.StandardButton.Yes:
-            return
+            if respuesta != QMessageBox.StandardButton.Yes:
+                return
 
         try:
             eliminada = eliminar_actividad(
@@ -674,7 +702,10 @@ class Dashboard(QWidget):
                 QMessageBox.warning(
                     self,
                     "Eliminación",
-                    "No se pudo eliminar la actividad."
+                    "No se pudo eliminar la actividad porque está "
+                    "vinculada a una evaluación de la Bitácora.\n\n"
+                    "Elimina primero el análisis correspondiente y "
+                    "vuelve a intentarlo."
                 )
                 return
 
@@ -732,12 +763,38 @@ class Dashboard(QWidget):
         )
         self.etiqueta_resumen_progreso.setWordWrap(True)
 
+        separador = QFrame()
+        separador.setObjectName("separador_horizontal")
+        separador.setFixedHeight(1)
+
+        titulo_meta = QLabel("Meta diaria")
+        titulo_meta.setObjectName("titulo_tarjeta")
+
+        self.etiqueta_meta = QLabel(
+            "Configura tu meta diaria en Configuración."
+        )
+        self.etiqueta_meta.setObjectName("detalle_actividad")
+        self.etiqueta_meta.setWordWrap(True)
+
+        self.barra_meta = QProgressBar()
+        self.barra_meta.setObjectName("barra_progreso")
+        self.barra_meta.setRange(0, 100)
+        self.barra_meta.setValue(0)
+        self.barra_meta.setTextVisible(False)
+        self.barra_meta.setFixedHeight(10)
+
         layout.addWidget(titulo)
         layout.addWidget(descripcion)
         layout.addSpacing(8)
         layout.addWidget(self.barra_progreso)
         layout.addWidget(self.etiqueta_progreso)
         layout.addWidget(self.etiqueta_resumen_progreso)
+        layout.addSpacing(10)
+        layout.addWidget(separador)
+        layout.addSpacing(8)
+        layout.addWidget(titulo_meta)
+        layout.addWidget(self.etiqueta_meta)
+        layout.addWidget(self.barra_meta)
         layout.addStretch()
 
         return panel
@@ -806,6 +863,49 @@ class Dashboard(QWidget):
             activas
         ) = self.cargar_datos()
 
+        perfil = obtener_perfil_activo()
+
+        if perfil is not None:
+            self.etiqueta_saludo.setText(
+                f"Hola, {perfil['nombre']}. Organicemos tu día."
+            )
+
+        # RECOMENDACIÓN DEL ÚLTIMO ANÁLISIS
+        analisis = obtener_analisis()
+
+        if analisis:
+            ultimo = analisis[0]
+            recomendaciones = obtener_recomendaciones_analisis(
+                ultimo["id_analisis"]
+            )
+
+            if recomendaciones:
+                primera = recomendaciones[0]
+
+                self.etiqueta_recomendacion.setText(
+                    f"{primera['nombre_regla']}: "
+                    f"{primera['texto_recomendacion']}"
+                )
+            else:
+                self.etiqueta_recomendacion.setText(
+                    "La última evaluación no generó recomendaciones. "
+                    "Puedes realizar una nueva evaluación."
+                )
+
+            self.etiqueta_estado_recomendacion.setText(
+                f"{len(recomendaciones)} recomendación(es) · "
+                f"Última evaluación: "
+                f"{_fecha_breve(ultimo['fecha_analisis'])}"
+            )
+        else:
+            self.etiqueta_recomendacion.setText(
+                "Aún no has realizado una evaluación. Responde el "
+                "cuestionario para recibir recomendaciones."
+            )
+            self.etiqueta_estado_recomendacion.setText(
+                "Sin evaluaciones registradas"
+            )
+
         # RESTABLECER SELECCIÓN
         self.id_actividad_seleccionada = None
         self.fila_seleccionada = None
@@ -833,6 +933,10 @@ class Dashboard(QWidget):
             widget = elemento.widget()
 
             if widget is not None:
+                # Ocultar y separar antes de eliminar evita que el widget
+                # anterior se dibuje encima durante el siguiente repintado.
+                widget.hide()
+                widget.setParent(None)
                 widget.deleteLater()
 
         activas.sort(
@@ -885,3 +989,39 @@ class Dashboard(QWidget):
         self.etiqueta_resumen_progreso.setText(
             f"{completadas} de {total} actividades completadas"
         )
+
+        # META DIARIA DEL PERFIL
+        hoy_iso = QDate.currentDate().toString("yyyy-MM-dd")
+
+        minutos_hoy = sum(
+            actividad["duracion_minutos"] or 0
+            for actividad in actividades
+            if (
+                actividad["estado"] == "completada"
+                and (actividad.get("fecha_completado") or "")
+                .startswith(hoy_iso)
+            )
+        )
+
+        meta = perfil["objetivo_diario"] if perfil else 0
+
+        if meta > 0:
+            porcentaje_meta = min(
+                100,
+                round((minutos_hoy / meta) * 100),
+            )
+
+            self.etiqueta_meta.setText(
+                f"{minutos_hoy} de {meta} minutos completados hoy."
+            )
+            self.barra_meta.setValue(porcentaje_meta)
+        else:
+            self.etiqueta_meta.setText(
+                "Sin meta diaria. Configúrala en la sección Configuración."
+            )
+            self.barra_meta.setValue(0)
+
+    def al_mostrar(self):
+        """Refresca la página cada vez que se muestra."""
+
+        self.actualizar_dashboard()

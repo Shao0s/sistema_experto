@@ -3,6 +3,14 @@
 
 PREGUNTAS = [
     {
+        "hecho": "tiene_multiples_tareas",
+        "pregunta": "¿Sueles tener varias tareas pendientes al mismo tiempo?",
+    },
+    {
+        "hecho": "existen_tareas_urgentes_e_importantes",
+        "pregunta": "¿Tienes tareas que son urgentes e importantes a la vez?",
+    },
+    {
         "hecho": "tiene_dificultades_priorizacion",
         "pregunta": "¿Tienes dificultades para decidir qué actividades debes realizar primero?",
     },
