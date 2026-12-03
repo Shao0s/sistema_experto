@@ -479,9 +479,12 @@ def contar_analisis_perfil(id_perfil):
 # ACTIVIDADES
 # ============================================================================
 
+
 def registrar_actividad(
     titulo,
     prioridad,
+    es_urgente,
+    es_importante,
     descripcion=None,
     fecha_limite=None,
     duracion_minutos=None,
@@ -509,20 +512,24 @@ def registrar_actividad(
                 id_perfil,
                 titulo,
                 descripcion,
+                prioridad,
+                es_urgente,
+                es_importante,
                 fecha_limite,
                 fecha_completado,
-                prioridad,
                 estado,
                 duracion_minutos
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             id_perfil,
             titulo,
             descripcion,
+            prioridad,
+            int(es_urgente),
+            int(es_importante),
             fecha_limite,
             fecha_completado,
-            prioridad,
             estado,
             duracion_minutos
         ))
@@ -533,6 +540,7 @@ def registrar_actividad(
 
     finally:
         conexion.close()
+
 
 
 def obtener_actividades(estado=None, id_perfil=None):
@@ -595,6 +603,8 @@ def actualizar_actividad(id_actividad, **datos):
         "descripcion",
         "fecha_limite",
         "prioridad",
+        "es_urgente",
+        "es_importante",
         "estado",
         "duracion_minutos"
     }

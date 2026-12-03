@@ -1,4 +1,3 @@
-
 import sqlite3
 
 from PyQt6.QtWidgets import (
@@ -66,7 +65,7 @@ class Actividades(QWidget):
         campos = QGridLayout()
         campos.setSpacing(12)
 
-        # TÍTULO
+        # NOMBRE DE LA ACTIVIDAD
         campos.addWidget(
             QLabel("Nombre de la actividad"), 0, 0
         )
@@ -88,19 +87,47 @@ class Actividades(QWidget):
         ])
         campos.addWidget(self.campo_prioridad, 1, 1)
 
+        # URGENCIA
+        campos.addWidget(QLabel("¿Es urgente?"), 2, 0)
+
+        self.campo_urgente = QComboBox()
+        self.campo_urgente.addItem("No", False)
+        self.campo_urgente.addItem("Sí", True)
+        campos.addWidget(self.campo_urgente, 3, 0)
+
+        nota_urgente = QLabel(
+            "Requiere atención pronto o tiene un plazo cercano."
+        )
+        nota_urgente.setObjectName("subtitulo")
+        campos.addWidget(nota_urgente, 4, 0)
+
+        # IMPORTANCIA
+        campos.addWidget(QLabel("¿Es importante?"), 2, 1)
+
+        self.campo_importante = QComboBox()
+        self.campo_importante.addItem("No", False)
+        self.campo_importante.addItem("Sí", True)
+        campos.addWidget(self.campo_importante, 3, 1)
+
+        nota_importante = QLabel(
+            "Contribuye a tus objetivos o tiene consecuencias significativas."
+        )
+        nota_importante.setObjectName("subtitulo")
+        campos.addWidget(nota_importante, 4, 1)
+
         # FECHA LÍMITE
-        campos.addWidget(QLabel("Fecha límite"), 2, 0)
+        campos.addWidget(QLabel("Fecha límite"), 5, 0)
 
         self.campo_fecha = QDateEdit()
         self.campo_fecha.setCalendarPopup(True)
         self.campo_fecha.setDisplayFormat("yyyy-MM-dd")
         self.campo_fecha.setDate(QDate.currentDate())
         self.campo_fecha.setMinimumDate(QDate.currentDate())
-        campos.addWidget(self.campo_fecha, 3, 0)
+        campos.addWidget(self.campo_fecha, 6, 0)
 
         # DURACIÓN
         campos.addWidget(
-            QLabel("Duración estimada (minutos)"), 2, 1
+            QLabel("Duración estimada (minutos)"), 5, 1
         )
 
         self.campo_duracion = QSpinBox()
@@ -108,10 +135,10 @@ class Actividades(QWidget):
         self.campo_duracion.setSpecialValueText(
             "Sin especificar"
         )
-        campos.addWidget(self.campo_duracion, 3, 1)
+        campos.addWidget(self.campo_duracion, 6, 1)
 
         # ESTADO
-        campos.addWidget(QLabel("Estado"), 4, 0)
+        campos.addWidget(QLabel("Estado"), 7, 0)
 
         self.campo_estado = QComboBox()
         self.campo_estado.addItems([
@@ -120,17 +147,17 @@ class Actividades(QWidget):
             "completada",
             "cancelada"
         ])
-        campos.addWidget(self.campo_estado, 5, 0)
+        campos.addWidget(self.campo_estado, 8, 0)
 
         # DESCRIPCIÓN
-        campos.addWidget(QLabel("Descripción"), 4, 1)
+        campos.addWidget(QLabel("Descripción"), 7, 1)
 
         self.campo_descripcion = QTextEdit()
         self.campo_descripcion.setPlaceholderText(
             "Describe brevemente la actividad..."
         )
         self.campo_descripcion.setMaximumHeight(75)
-        campos.addWidget(self.campo_descripcion, 5, 1)
+        campos.addWidget(self.campo_descripcion, 8, 1)
 
         # BOTONES
         botones = QHBoxLayout()
@@ -159,7 +186,6 @@ class Actividades(QWidget):
             self.limpiar_formulario
         )
 
-
     # =====================================================
     # REGISTRAR ACTIVIDAD
     # =====================================================
@@ -170,6 +196,9 @@ class Actividades(QWidget):
         titulo = self.campo_titulo.text().strip()
         descripcion = self.campo_descripcion.toPlainText().strip()
         prioridad = self.campo_prioridad.currentText()
+
+        es_urgente = self.campo_urgente.currentData()
+        es_importante = self.campo_importante.currentData()
 
         fecha_limite = self.campo_fecha.date().toString(
             "yyyy-MM-dd"
@@ -186,10 +215,11 @@ class Actividades(QWidget):
             return
 
         try:
-
             registrar_actividad(
                 titulo=titulo,
                 prioridad=prioridad,
+                es_urgente=es_urgente,
+                es_importante=es_importante,
                 descripcion=descripcion or None,
                 fecha_limite=fecha_limite,
                 duracion_minutos=duracion or None,
@@ -228,9 +258,12 @@ class Actividades(QWidget):
 
         self.campo_titulo.clear()
         self.campo_descripcion.clear()
-        self.campo_estado.setCurrentIndex(0)
-        self.aplicar_predeterminados()
 
+        self.campo_urgente.setCurrentIndex(0)
+        self.campo_importante.setCurrentIndex(0)
+        self.campo_estado.setCurrentIndex(0)
+
+        self.aplicar_predeterminados()
     # =====================================================
     # PREFERENCIAS DEL PERFIL
     # =====================================================

@@ -86,6 +86,12 @@ CREATE TABLE actividades (
     prioridad        TEXT    NOT NULL
                      CHECK (prioridad IN ('alta', 'media', 'baja')),
 
+    es_urgente       INTEGER NOT NULL
+                     CHECK (es_urgente IN (0, 1)),
+
+    es_importante    INTEGER NOT NULL
+                     CHECK (es_importante IN (0, 1)),
+
     estado           TEXT    NOT NULL DEFAULT 'pendiente'
                      CHECK (estado IN ('pendiente', 'en_proceso', 'completada', 'cancelada')),
 
