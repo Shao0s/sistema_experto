@@ -24,7 +24,7 @@ from base_datos.BD import (
     obtener_hechos_analisis,
     obtener_recomendaciones_analisis,
 )
-from conocimiento.analisis import guardar_analisis
+from servicios.analisis import guardar_analisis
 from conocimiento.areas import agrupar_recomendaciones
 from conocimiento.preguntas import PREGUNTAS
 
