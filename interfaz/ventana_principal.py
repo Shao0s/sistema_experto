@@ -79,7 +79,6 @@ class VentanaPrincipal(QMainWindow):
 
         secciones = [
             ("Plan del día", "PD"),
-            ("Actividades", "AC"),
             ("Bitácora", "BI"),
             ("Estadísticas", "ES"),
             ("Configuración", "CO"),
