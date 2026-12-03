@@ -267,6 +267,24 @@ def _migrar_esquema_anterior(conexion):
             WHERE estado = 'completada' AND fecha_completado IS NULL
         """)
 
+    # Agrega los indicadores de urgencia e importancia a bases existentes.
+    # Los registros anteriores quedan inicialmente como False.
+    columnas_actividades = _columnas(conexion, "actividades")
+
+    if "es_urgente" not in columnas_actividades:
+        conexion.execute("""
+            ALTER TABLE actividades
+            ADD COLUMN es_urgente INTEGER NOT NULL DEFAULT 0
+            CHECK (es_urgente IN (0, 1))
+        """)
+
+    if "es_importante" not in columnas_actividades:
+        conexion.execute("""
+            ALTER TABLE actividades
+            ADD COLUMN es_importante INTEGER NOT NULL DEFAULT 0
+            CHECK (es_importante IN (0, 1))
+        """)
+
     columnas_analisis = _columnas(conexion, "analisis")
 
     if "id_perfil" not in columnas_analisis:
