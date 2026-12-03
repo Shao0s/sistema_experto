@@ -79,7 +79,7 @@ class VentanaPrincipal(QMainWindow):
 
         secciones = [
             ("Plan del día", "PD"),
-            ("Bitácora", "BI"),
+            ("Evaluación", "EV"),
             ("Estadísticas", "ES"),
             ("Configuración", "CO"),
             ("Información", "IN"),
@@ -143,7 +143,7 @@ class VentanaPrincipal(QMainWindow):
             lambda: self.mostrar_seccion("Actividades")
         )
         self.dashboard.boton_recomendacion.clicked.connect(
-            lambda: self.mostrar_seccion("Bitácora")
+            lambda: self.mostrar_seccion("Evaluación")
         )
 
         self.paginas["Plan del día"] = self.dashboard
@@ -156,11 +156,11 @@ class VentanaPrincipal(QMainWindow):
         self.paginas["Actividades"] = self.actividades
         self.paginas_widget.addWidget(self.actividades)
 
-        # BITÁCORA
+        # EVALUACIÓN
 
         self.bitacora = Bitacora()
 
-        self.paginas["Bitácora"] = self.bitacora
+        self.paginas["Evaluación"] = self.bitacora
         self.paginas_widget.addWidget(self.bitacora)
 
         # ESTADÍSTICAS

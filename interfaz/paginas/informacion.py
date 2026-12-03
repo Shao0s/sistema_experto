@@ -37,8 +37,8 @@ SECCIONES = [
         "duración y estado.",
     ),
     (
-        "BI",
-        "Bitácora",
+        "EV",
+        "Evaluación",
         "Cuestionario del sistema experto, historial de evaluaciones "
         "y recomendaciones agrupadas por área.",
     ),
@@ -238,7 +238,7 @@ class Informacion(QWidget):
         pasos = [
             (
                 "1. Hechos iniciales",
-                "Al responder el cuestionario de la Bitácora se construye "
+                "Al responder el cuestionario de Evaluación se construye "
                 "una base de hechos con tus hábitos y dificultades.",
             ),
             (
