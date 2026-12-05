@@ -543,6 +543,12 @@ class Estadisticas(QWidget):
         perfil = obtener_perfil_activo()
 
         total = len(actividades)
+        actividades_activas = [
+            actividad
+            for actividad in actividades
+            if actividad["estado"] != "cancelada"
+        ]
+        total_activas = len(actividades_activas)
 
         conteo_estados = Counter(
             actividad["estado"] for actividad in actividades
@@ -553,13 +559,13 @@ class Estadisticas(QWidget):
 
         completadas = conteo_estados["completada"]
         porcentaje = (
-            round((completadas / total) * 100)
-            if total else 0
+            round((completadas / total_activas) * 100)
+            if total_activas else 0
         )
 
         minutos = sum(
             actividad["duracion_minutos"] or 0
-            for actividad in actividades
+            for actividad in actividades_activas
         )
 
         hoy = date.today()
@@ -582,7 +588,7 @@ class Estadisticas(QWidget):
         )
         self.indicadores["cumplimiento"].establecer(
             f"{porcentaje}%",
-            f"{completadas} de {total} completadas",
+            f"{completadas} de {total_activas} actividades no canceladas",
         )
         self.indicadores["horas"].establecer(
             f"{minutos / 60:.1f} h",
