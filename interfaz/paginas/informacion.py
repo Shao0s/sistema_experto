@@ -1,4 +1,4 @@
-"""Información y guía de uso de la interfaz."""
+"""Documentación general del sistema experto Tiempo claro."""
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
@@ -8,124 +8,50 @@ from PyQt6.QtWidgets import (
     QGridLayout,
     QFrame,
     QLabel,
-    QPushButton,
     QScrollArea,
 )
 
-from base_datos.BD import (
-    contar_actividades_perfil,
-    contar_analisis_perfil,
-    obtener_perfil_activo,
-)
-from base_datos.conexion import RUTA_BD
-from conocimiento.areas import AREAS
-from conocimiento.preguntas import PREGUNTAS
-from motor_inferencia.reglas import REGLAS
 
+class TarjetaConcepto(QFrame):
+    """Tarjeta breve para describir un componente del sistema."""
 
-SECCIONES = [
-    (
-        "PD",
-        "Plan del día",
-        "Resumen de pendientes, recomendación del sistema experto, "
-        "próximas actividades y progreso del perfil.",
-    ),
-    (
-        "AC",
-        "Actividades",
-        "Registro de nuevas actividades con prioridad, fecha límite, "
-        "duración y estado.",
-    ),
-    (
-        "EV",
-        "Evaluación",
-        "Cuestionario del sistema experto, historial de evaluaciones "
-        "y recomendaciones agrupadas por área.",
-    ),
-    (
-        "ES",
-        "Estadísticas",
-        "Distribución por estado y prioridad, cumplimiento, horas "
-        "planificadas y actividad de los últimos días.",
-    ),
-    (
-        "CO",
-        "Configuración",
-        "Gestión de perfiles, preferencias, exportación de datos y "
-        "copias de seguridad.",
-    ),
-    (
-        "IN",
-        "Información",
-        "Guía de uso de la interfaz y explicación del funcionamiento "
-        "del sistema experto.",
-    ),
-]
-
-
-class TarjetaSeccion(QFrame):
-    """Tarjeta que describe una sección de la interfaz."""
-
-    def __init__(self, iniciales, titulo, descripcion, al_abrir):
-        super().__init__()
+    def __init__(self, titulo, descripcion, parent=None):
+        super().__init__(parent)
 
         self.setObjectName("tarjeta_info")
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 15, 16, 15)
-        layout.setSpacing(8)
-
-        encabezado = QHBoxLayout()
-        encabezado.setSpacing(10)
-
-        insignia = QLabel(iniciales)
-        insignia.setObjectName("insignia_seccion")
-        insignia.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.setSpacing(7)
 
         etiqueta_titulo = QLabel(titulo)
         etiqueta_titulo.setObjectName("titulo_tarjeta")
 
-        encabezado.addWidget(insignia)
-        encabezado.addWidget(etiqueta_titulo, 1)
+        etiqueta_descripcion = QLabel(descripcion)
+        etiqueta_descripcion.setObjectName("texto_info")
+        etiqueta_descripcion.setWordWrap(True)
 
-        texto = QLabel(descripcion)
-        texto.setObjectName("texto_info")
-        texto.setWordWrap(True)
-
-        boton = QPushButton("Abrir sección")
-        boton.setObjectName("boton_secundario")
-        boton.setCursor(Qt.CursorShape.PointingHandCursor)
-        boton.clicked.connect(al_abrir)
-
-        layout.addLayout(encabezado)
-        layout.addWidget(texto)
-        layout.addWidget(boton, 0, Qt.AlignmentFlag.AlignRight)
-
-        self.setMinimumHeight(165)
+        layout.addWidget(etiqueta_titulo)
+        layout.addWidget(etiqueta_descripcion)
 
 
 class Informacion(QWidget):
+    """Presenta el propósito, arquitectura y alcance de Tiempo claro."""
 
-    def __init__(self, navegar=None):
+    def __init__(self):
         super().__init__()
-
-        self.navegar = navegar
-        self.detalles = {}
-
         self.construir_interfaz()
-        self.actualizar()
 
     def construir_interfaz(self):
         principal = QVBoxLayout(self)
         principal.setContentsMargins(0, 0, 0, 0)
         principal.setSpacing(16)
 
-        titulo = QLabel("Información de la interfaz")
+        titulo = QLabel("Información")
         titulo.setObjectName("titulo")
 
         descripcion = QLabel(
-            "Conoce qué hace cada sección y cómo el sistema experto "
-            "convierte tus respuestas en recomendaciones."
+            "Documentación general del producto y de su funcionamiento."
         )
         descripcion.setObjectName("subtitulo")
         descripcion.setWordWrap(True)
@@ -143,11 +69,28 @@ class Informacion(QWidget):
         layout.setSpacing(16)
 
         layout.addWidget(self.crear_presentacion())
-        layout.addWidget(self.crear_secciones())
+        layout.addWidget(self.crear_bloque(
+            "Objetivo del sistema",
+            "Tiempo claro tiene como objetivo apoyar la organización de la "
+            "productividad personal mediante la gestión de actividades y el "
+            "análisis de hábitos. A partir de la información proporcionada "
+            "por el usuario, identifica situaciones que pueden dificultar "
+            "la planificación y genera recomendaciones para mejorar la "
+            "administración del tiempo.",
+        ))
+        layout.addWidget(self.crear_bloque(
+            "Problema que busca resolver",
+            "La acumulación de tareas, la falta de priorización, las "
+            "estimaciones poco precisas, las interrupciones y la ausencia "
+            "de seguimiento pueden provocar retrasos y dificultar el "
+            "cumplimiento de objetivos. El sistema relaciona estos factores "
+            "mediante hechos y reglas para ofrecer orientación organizada, "
+            "en lugar de presentar recomendaciones aisladas.",
+        ))
+        layout.addWidget(self.crear_arquitectura())
         layout.addWidget(self.crear_funcionamiento())
-        layout.addWidget(self.crear_perfiles())
-        layout.addWidget(self.crear_detalles())
-        layout.addWidget(self.crear_consejos())
+        layout.addWidget(self.crear_tecnologias())
+        layout.addWidget(self.crear_alcances())
         layout.addStretch()
 
         scroll.setWidget(contenido)
@@ -168,26 +111,45 @@ class Informacion(QWidget):
         textos = QVBoxLayout()
         textos.setSpacing(5)
 
-        titulo = QLabel("Tiempo claro")
-        titulo.setObjectName("titulo_info_destacado")
+        nombre = QLabel("Tiempo claro")
+        nombre.setObjectName("titulo_info_destacado")
 
-        descripcion = QLabel(
-            "Un sistema experto de productividad personal que combina "
-            "gestión de actividades, perfiles independientes y un motor "
-            "de reglas para recomendarte cómo organizar mejor tu tiempo."
+        resumen = QLabel(
+            "Sistema experto de productividad personal basado en reglas "
+            "de producción y encadenamiento hacia adelante (Forward Chaining)."
         )
-        descripcion.setObjectName("texto_info_destacado")
-        descripcion.setWordWrap(True)
+        resumen.setObjectName("texto_info_destacado")
+        resumen.setWordWrap(True)
 
-        textos.addWidget(titulo)
-        textos.addWidget(descripcion)
+        textos.addWidget(nombre)
+        textos.addWidget(resumen)
 
         layout.addWidget(icono)
         layout.addLayout(textos, 1)
 
         return panel
 
-    def crear_secciones(self):
+    def crear_bloque(self, titulo, texto):
+        panel = QFrame()
+        panel.setObjectName("tarjeta")
+
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(9)
+
+        encabezado = QLabel(titulo)
+        encabezado.setObjectName("titulo_panel")
+
+        cuerpo = QLabel(texto)
+        cuerpo.setObjectName("texto_info")
+        cuerpo.setWordWrap(True)
+
+        layout.addWidget(encabezado)
+        layout.addWidget(cuerpo)
+
+        return panel
+
+    def crear_arquitectura(self):
         panel = QFrame()
         panel.setObjectName("tarjeta")
 
@@ -195,33 +157,59 @@ class Informacion(QWidget):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(12)
 
-        titulo = QLabel("Secciones de la interfaz")
+        titulo = QLabel("Arquitectura general")
         titulo.setObjectName("titulo_panel")
-
         layout.addWidget(titulo)
+
+        descripcion = QLabel(
+            "La aplicación separa el conocimiento, el razonamiento, "
+            "la coordinación de procesos, el almacenamiento y la "
+            "presentación para mantener responsabilidades definidas."
+        )
+        descripcion.setObjectName("texto_info")
+        descripcion.setWordWrap(True)
+        layout.addWidget(descripcion)
+
+        componentes = [
+            (
+                "Base de conocimientos",
+                "Contiene la definición de hechos, preguntas, áreas de "
+                "conocimiento y reglas que representan criterios de "
+                "productividad.",
+            ),
+            (
+                "Base de hechos",
+                "Reúne los datos conocidos del análisis. Incluye respuestas "
+                "del usuario y hechos nuevos derivados durante la inferencia.",
+            ),
+            (
+                "Motor de inferencia",
+                "Evalúa las condiciones de las reglas, incorpora conclusiones "
+                "y registra las reglas que se activan.",
+            ),
+            (
+                "Servicios y persistencia",
+                "Coordinan el análisis y almacenan perfiles, actividades, "
+                "evaluaciones, hechos y recomendaciones en SQLite.",
+            ),
+            (
+                "Interfaz gráfica",
+                "Permite administrar actividades, responder evaluaciones "
+                "y consultar los resultados mediante ventanas y páginas.",
+            ),
+        ]
 
         grid = QGridLayout()
         grid.setSpacing(12)
 
-        for indice, (iniciales, nombre, descripcion) in enumerate(
-            SECCIONES
-        ):
-            tarjeta = TarjetaSeccion(
-                iniciales,
-                nombre,
-                descripcion,
-                lambda _checked=False, seccion=nombre:
-                self._navegar(seccion),
-            )
-
+        for indice, (nombre, detalle) in enumerate(componentes):
             grid.addWidget(
-                tarjeta,
+                TarjetaConcepto(nombre, detalle),
                 indice // 2,
                 indice % 2,
             )
 
         layout.addLayout(grid)
-
         return panel
 
     def crear_funcionamiento(self):
@@ -230,104 +218,64 @@ class Informacion(QWidget):
 
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(20, 18, 20, 18)
-        layout.setSpacing(12)
+        layout.setSpacing(10)
 
-        titulo = QLabel("Cómo funciona el sistema experto")
+        titulo = QLabel("Método de inferencia: Forward Chaining")
         titulo.setObjectName("titulo_panel")
+        layout.addWidget(titulo)
+
+        introduccion = QLabel(
+            "El encadenamiento hacia adelante es un método de inferencia "
+            "dirigido por datos: parte de los hechos disponibles y busca "
+            "qué conclusiones pueden obtenerse mediante las reglas."
+        )
+        introduccion.setObjectName("texto_info")
+        introduccion.setWordWrap(True)
+        layout.addWidget(introduccion)
 
         pasos = [
             (
-                "1. Hechos iniciales",
-                "Al responder el cuestionario de Evaluación se construye "
-                "una base de hechos con tus hábitos y dificultades.",
+                "1. Entrada de información",
+                "El usuario responde el cuestionario y sus respuestas "
+                "conocidas se convierten en hechos iniciales.",
             ),
             (
-                "2. Encadenamiento hacia adelante",
-                f"El motor evalúa {len(REGLAS)} reglas de producción. "
-                "Cada regla que cumple sus condiciones genera una "
-                "conclusión y una recomendación; las conclusiones pueden "
-                "activar nuevas reglas.",
+                "2. Evaluación de reglas",
+                "El motor compara las condiciones de las reglas con los "
+                "hechos disponibles.",
             ),
             (
-                "3. Recomendaciones",
-                "Las recomendaciones se guardan en la base de datos y se "
-                "muestran agrupadas por área: priorización, organización, "
-                "gestión del tiempo, concentración, fatiga y seguimiento.",
+                "3. Generación de conclusiones",
+                "Cuando una regla cumple sus condiciones, sus conclusiones "
+                "se agregan a la base de hechos y se registra su recomendación.",
+            ),
+            (
+                "4. Nuevas iteraciones",
+                "Las conclusiones recién agregadas pueden activar otras "
+                "reglas. El proceso continúa hasta que ya no se generan "
+                "hechos nuevos.",
+            ),
+            (
+                "5. Presentación y almacenamiento",
+                "El resultado del análisis se conserva para su consulta "
+                "posterior y se presenta al usuario.",
             ),
         ]
 
-        for encabezado, texto in pasos:
-            titulo_paso = QLabel(encabezado)
-            titulo_paso.setObjectName("subtitulo_fuerte")
+        for encabezado, detalle in pasos:
+            nombre_paso = QLabel(encabezado)
+            nombre_paso.setObjectName("subtitulo_fuerte")
 
-            cuerpo = QLabel(texto)
-            cuerpo.setObjectName("texto_info")
-            cuerpo.setWordWrap(True)
+            texto_paso = QLabel(detalle)
+            texto_paso.setObjectName("texto_info")
+            texto_paso.setWordWrap(True)
 
-            layout.addWidget(titulo_paso)
-            layout.addWidget(cuerpo)
-
-        etiqueta_areas = QLabel("Áreas de conocimiento")
-        etiqueta_areas.setObjectName("subtitulo_fuerte")
-        layout.addWidget(etiqueta_areas)
-
-        grid_areas = QGridLayout()
-        grid_areas.setSpacing(10)
-
-        for indice, (area, reglas) in enumerate(AREAS):
-            tarjeta = QFrame()
-            tarjeta.setObjectName("area_conocimiento")
-
-            layout_area = QVBoxLayout(tarjeta)
-            layout_area.setContentsMargins(12, 10, 12, 10)
-            layout_area.setSpacing(3)
-
-            nombre_area = QLabel(area)
-            nombre_area.setObjectName("nombre_area")
-
-            detalle_area = QLabel(", ".join(reglas))
-            detalle_area.setObjectName("detalle_actividad")
-
-            layout_area.addWidget(nombre_area)
-            layout_area.addWidget(detalle_area)
-
-            grid_areas.addWidget(
-                tarjeta,
-                indice // 3,
-                indice % 3,
-            )
-
-        layout.addLayout(grid_areas)
+            layout.addWidget(nombre_paso)
+            layout.addWidget(texto_paso)
 
         return panel
 
-    def crear_perfiles(self):
-        panel = QFrame()
-        panel.setObjectName("tarjeta")
-
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(20, 18, 20, 18)
-        layout.setSpacing(9)
-
-        titulo = QLabel("Perfiles de usuario")
-        titulo.setObjectName("titulo_panel")
-
-        texto = QLabel(
-            "Puedes crear varios perfiles (personal, estudio, trabajo o "
-            "emprendimiento). Cada perfil mantiene sus propias actividades, "
-            "evaluaciones, estadísticas y preferencias. Cambia de perfil "
-            "desde el panel inferior de la barra lateral o desde "
-            "Configuración."
-        )
-        texto.setObjectName("texto_info")
-        texto.setWordWrap(True)
-
-        layout.addWidget(titulo)
-        layout.addWidget(texto)
-
-        return panel
-
-    def crear_detalles(self):
+    def crear_tecnologias(self):
         panel = QFrame()
         panel.setObjectName("tarjeta")
 
@@ -335,99 +283,78 @@ class Informacion(QWidget):
         layout.setContentsMargins(20, 18, 20, 18)
         layout.setSpacing(10)
 
-        titulo = QLabel("Detalles técnicos")
+        titulo = QLabel("Tecnologías utilizadas")
         titulo.setObjectName("titulo_panel")
+        layout.addWidget(titulo)
 
-        filas = QGridLayout()
-        filas.setHorizontalSpacing(18)
-        filas.setVerticalSpacing(8)
-
-        claves = [
-            ("Perfil activo", "perfil"),
-            ("Actividades del perfil", "actividades"),
-            ("Evaluaciones realizadas", "analisis"),
-            ("Reglas de producción", "reglas"),
-            ("Preguntas del cuestionario", "preguntas"),
-            ("Base de datos", "ruta"),
+        tecnologias = [
+            ("Python", "Lenguaje de programación de la aplicación y la lógica."),
+            ("PyQt6", "Biblioteca utilizada para construir la interfaz gráfica."),
+            ("SQLite", "Sistema de base de datos relacional para la persistencia local."),
+            ("Git y GitHub", "Herramientas para el control de versiones y alojamiento del código."),
         ]
 
-        for fila, (etiqueta, clave) in enumerate(claves):
-            nombre = QLabel(etiqueta)
-            nombre.setObjectName("etiqueta_formulario")
+        grid = QGridLayout()
+        grid.setSpacing(12)
 
-            valor = QLabel("—")
-            valor.setObjectName("texto_info")
-            valor.setWordWrap(True)
-            valor.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
+        for indice, (nombre, detalle) in enumerate(tecnologias):
+            grid.addWidget(
+                TarjetaConcepto(nombre, detalle),
+                indice // 2,
+                indice % 2,
             )
 
-            self.detalles[clave] = valor
-
-            filas.addWidget(nombre, fila, 0)
-            filas.addWidget(valor, fila, 1)
-
-        filas.setColumnStretch(1, 1)
-
-        layout.addWidget(titulo)
-        layout.addLayout(filas)
-
+        layout.addLayout(grid)
         return panel
 
-    def crear_consejos(self):
+    def crear_alcances(self):
         panel = QFrame()
         panel.setObjectName("tarjeta")
 
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(20, 18, 20, 18)
-        layout.setSpacing(9)
+        layout.setSpacing(10)
 
-        titulo = QLabel("Consejos de uso")
+        titulo = QLabel("Alcances y limitaciones")
         titulo.setObjectName("titulo_panel")
+        layout.addWidget(titulo)
 
-        consejos = [
-            "Registra primero tus actividades del día; el Plan del día "
-            "mostrará las más próximas a vencer.",
-            "Marca como completadas las actividades para que las "
-            "estadísticas y la meta diaria reflejen tu avance.",
-            "Realiza una evaluación al menos una vez por semana para "
-            "descubrir nuevos hábitos de mejora.",
-            "Crea un perfil por contexto si quieres separar estudio, "
-            "trabajo y proyectos personales.",
-            "Exporta tu información o crea una copia de seguridad desde "
-            "Configuración antes de cambiar de equipo.",
+        secciones = [
+            (
+                "Alcances",
+                [
+                    "Registrar y organizar actividades por perfil.",
+                    "Analizar respuestas mediante un conjunto explícito de reglas.",
+                    "Generar conclusiones y recomendaciones relacionadas con "
+                    "la productividad personal.",
+                    "Conservar evaluaciones y datos para consultas posteriores.",
+                ],
+            ),
+            (
+                "Limitaciones",
+                [
+                    "Las conclusiones dependen de la precisión y veracidad "
+                    "de las respuestas del usuario.",
+                    "El conocimiento está representado por reglas heurísticas "
+                    "definidas previamente; el sistema no aprende "
+                    "automáticamente de nuevos casos.",
+                    "Las recomendaciones son orientativas y no sustituyen "
+                    "el criterio ni las decisiones del usuario.",
+                    "La calidad y cobertura de los resultados dependen de "
+                    "las preguntas y reglas implementadas.",
+                ],
+            ),
         ]
 
-        for consejo in consejos:
-            etiqueta = QLabel(f"•  {consejo}")
-            etiqueta.setObjectName("texto_info")
-            etiqueta.setWordWrap(True)
-            layout.addWidget(etiqueta)
+        for encabezado, elementos in secciones:
+            nombre = QLabel(encabezado)
+            nombre.setObjectName("subtitulo_fuerte")
+            layout.addWidget(nombre)
+
+            for elemento in elementos:
+                texto = QLabel(f"•  {elemento}")
+                texto.setObjectName("texto_info")
+                texto.setWordWrap(True)
+                layout.addWidget(texto)
 
         return panel
-
-    def _navegar(self, seccion):
-        if self.navegar is not None:
-            self.navegar(seccion)
-
-    def al_mostrar(self):
-        self.actualizar()
-
-    def actualizar(self):
-        perfil = obtener_perfil_activo()
-
-        if perfil is None:
-            return
-
-        self.detalles["perfil"].setText(
-            f"{perfil['nombre']} · {perfil['tipo_perfil']}"
-        )
-        self.detalles["actividades"].setText(
-            str(contar_actividades_perfil(perfil["id_perfil"]))
-        )
-        self.detalles["analisis"].setText(
-            str(contar_analisis_perfil(perfil["id_perfil"]))
-        )
-        self.detalles["reglas"].setText(str(len(REGLAS)))
-        self.detalles["preguntas"].setText(str(len(PREGUNTAS)))
-        self.detalles["ruta"].setText(str(RUTA_BD))
