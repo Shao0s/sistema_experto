@@ -1,4 +1,3 @@
-
 from PyQt6.QtWidgets import (
     QApplication,
     QMainWindow,
@@ -16,7 +15,7 @@ from base_datos.BD import guardar_configuracion, obtener_perfil_activo
 
 from .paginas.dashboard import Dashboard
 from .paginas.actividades import Actividades
-from .paginas.bitacora import Bitacora
+from .paginas.evaluacion import Evaluacion
 from .paginas.estadisticas import Estadisticas
 from .paginas.configuracion import Configuracion
 from .paginas.informacion import Informacion
@@ -200,11 +199,11 @@ class VentanaPrincipal(QMainWindow):
 
         # EVALUACIÓN
 
-        self.bitacora = Bitacora()
+        self.evaluacion = Evaluacion()
 
         self.registrar_pagina(
             "Evaluación",
-            self.bitacora
+            self.evaluacion
         )
 
         # ESTADÍSTICAS
