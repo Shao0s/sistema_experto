@@ -1,0 +1,147 @@
+
+/* =========================================================
+   ESTILOS COMPARTIDOS POR LOS DOS TEMAS
+   Los valores entre arrobas se reemplazan según el tema activo.
+   ========================================================= */
+
+
+/* ===== BOTÓN DE CAMBIO DE TEMA (BARRA LATERAL) ===== */
+
+QPushButton#boton_tema {
+    background-color: #2A2560;
+    color: #D6D4E8;
+    border: 1px solid #3A3470;
+    border-radius: 10px;
+    padding: 9px 10px;
+    min-height: 18px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+QPushButton#boton_tema:hover {
+    background-color: #373263;
+    border: 1px solid #514B83;
+    color: #FFFFFF;
+}
+
+
+/* ===== VENTANAS EMERGENTES ===== */
+
+QDialog,
+QMessageBox,
+QInputDialog,
+QFileDialog {
+    background-color: @fondo@;
+}
+
+QMessageBox QLabel,
+QInputDialog QLabel,
+QFileDialog QLabel {
+    background-color: transparent;
+    color: @texto@;
+}
+
+QMessageBox QLabel#qt_msgbox_informativelabel {
+    color: @texto_suave@;
+}
+
+QMessageBox QPushButton,
+QInputDialog QPushButton,
+QFileDialog QPushButton {
+    background-color: @boton_bg@;
+    color: @boton_texto@;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    min-width: 84px;
+    font-weight: bold;
+}
+
+QMessageBox QPushButton:hover,
+QInputDialog QPushButton:hover,
+QFileDialog QPushButton:hover {
+    background-color: @boton_hover@;
+}
+
+QMessageBox QPushButton:default,
+QInputDialog QPushButton:default,
+QFileDialog QPushButton:default {
+    background-color: @acento@;
+    color: @acento_texto@;
+}
+
+QMessageBox QPushButton:default:hover,
+QInputDialog QPushButton:default:hover,
+QFileDialog QPushButton:default:hover {
+    background-color: @acento_hover@;
+}
+
+
+/* ===== SELECTOR DE ARCHIVOS ===== */
+
+QFileDialog QListView,
+QFileDialog QTreeView,
+QFileDialog QTableView {
+    background-color: @superficie@;
+    color: @texto@;
+    border: 1px solid @borde@;
+    border-radius: 6px;
+    selection-background-color: @seleccion@;
+    selection-color: @seleccion_texto@;
+    outline: none;
+}
+
+QFileDialog QHeaderView::section {
+    background-color: @boton_bg@;
+    color: @boton_texto@;
+    border: none;
+    padding: 6px;
+    font-weight: bold;
+}
+
+QFileDialog QToolButton {
+    background-color: @boton_bg@;
+    color: @boton_texto@;
+    border: none;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+QFileDialog QToolButton:hover {
+    background-color: @boton_hover@;
+}
+
+
+/* ===== MENÚS Y AYUDAS EMERGENTES ===== */
+
+QMenu {
+    background-color: @superficie@;
+    color: @texto@;
+    border: 1px solid @borde@;
+    padding: 4px;
+}
+
+QMenu::item {
+    background-color: transparent;
+    padding: 6px 22px;
+    border-radius: 6px;
+}
+
+QMenu::item:selected {
+    background-color: @seleccion@;
+    color: @seleccion_texto@;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: @borde@;
+    margin: 4px 8px;
+}
+
+QToolTip {
+    background-color: @superficie@;
+    color: @texto@;
+    border: 1px solid @borde@;
+    padding: 5px 8px;
+}

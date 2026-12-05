@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QScrollArea,
 )
 
+from ..estilos import colores
 from base_datos.BD import (
     obtener_actividades,
     obtener_perfil_activo,
@@ -115,7 +116,6 @@ class BarraDistribucion(QWidget):
         self.barra.setFixedHeight(9)
         self.barra.setStyleSheet(f"""
             QProgressBar {{
-                background-color: #E2E8F0;
                 border: none;
                 border-radius: 4px;
             }}
@@ -173,7 +173,7 @@ class GraficoActividad(QWidget):
         painter.setFont(pintor_fuente)
 
         if not self.datos:
-            painter.setPen(QPen(QColor("#94A3B8")))
+            painter.setPen(QPen(QColor(colores()["texto_eje"])))
             painter.drawText(
                 self.rect(),
                 Qt.AlignmentFlag.AlignCenter,
@@ -195,7 +195,7 @@ class GraficoActividad(QWidget):
                 - area_alto * proporcion
             )
 
-            painter.setPen(QPen(QColor("#EDF1F5"), 1))
+            painter.setPen(QPen(QColor(colores()["cuadricula"]), 1))
             painter.drawLine(
                 margen_izquierdo,
                 int(y),
@@ -205,7 +205,7 @@ class GraficoActividad(QWidget):
 
             if maximo > 0:
                 valor = round(maximo * proporcion)
-                painter.setPen(QPen(QColor("#94A3B8")))
+                painter.setPen(QPen(QColor(colores()["texto_eje"])))
                 painter.drawText(
                     QRectF(
                         0,
@@ -219,7 +219,7 @@ class GraficoActividad(QWidget):
                 )
 
         if maximo == 0:
-            painter.setPen(QPen(QColor("#94A3B8")))
+            painter.setPen(QPen(QColor(colores()["texto_eje"])))
             painter.drawText(
                 QRectF(
                     margen_izquierdo,
@@ -267,7 +267,7 @@ class GraficoActividad(QWidget):
                 )
 
                 if valor > 0:
-                    painter.setPen(QPen(QColor("#64748B")))
+                    painter.setPen(QPen(QColor(colores()["texto_valor"])))
                     painter.drawText(
                         QRectF(
                             x - 5,
@@ -280,7 +280,7 @@ class GraficoActividad(QWidget):
                         str(valor),
                     )
 
-            painter.setPen(QPen(QColor("#64748B")))
+            painter.setPen(QPen(QColor(colores()["texto_valor"])))
             painter.drawText(
                 QRectF(
                     centro - ancho_grupo / 2,

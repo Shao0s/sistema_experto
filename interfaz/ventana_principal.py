@@ -1,5 +1,6 @@
 
 from PyQt6.QtWidgets import (
+    QApplication,
     QMainWindow,
     QWidget,
     QFrame,
@@ -11,7 +12,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 
-from base_datos.BD import obtener_perfil_activo
+from base_datos.BD import guardar_configuracion, obtener_perfil_activo
 
 from .paginas.dashboard import Dashboard
 from .paginas.actividades import Actividades
@@ -19,6 +20,7 @@ from .paginas.bitacora import Bitacora
 from .paginas.estadisticas import Estadisticas
 from .paginas.configuracion import Configuracion
 from .paginas.informacion import Informacion
+from .estilos import aplicar_tema, modo_actual
 from .perfiles import DialogoGestionPerfiles, PanelPerfil
 
 
@@ -117,6 +119,20 @@ class VentanaPrincipal(QMainWindow):
             self.botones[nombre_seccion] = boton
 
         layout_sidebar.addStretch()
+
+        # CAMBIO DE TEMA
+
+        self.boton_tema = QPushButton()
+        self.boton_tema.setObjectName("boton_tema")
+        self.boton_tema.setCursor(
+            Qt.CursorShape.PointingHandCursor
+        )
+        self.boton_tema.clicked.connect(self.alternar_tema)
+
+        layout_sidebar.addWidget(self.boton_tema)
+        layout_sidebar.addSpacing(10)
+
+        self.actualizar_boton_tema()
 
         # PERFIL
 
@@ -260,6 +276,29 @@ class VentanaPrincipal(QMainWindow):
             boton.update()
 
     # =====================================================
+    # TEMA CLARO / OSCURO
+    # =====================================================
+
+    def alternar_tema(self):
+
+        nuevo = "claro" if modo_actual() == "oscuro" else "oscuro"
+
+        aplicar_tema(QApplication.instance(), nuevo)
+        guardar_configuracion("tema", nuevo)
+
+        self.actualizar_boton_tema()
+        self.recargar_todo()
+
+    def actualizar_boton_tema(self):
+
+        if modo_actual() == "oscuro":
+            self.boton_tema.setText("  ☀     Modo claro")
+            self.boton_tema.setToolTip("Cambiar al tema claro")
+        else:
+            self.boton_tema.setText("  ☾     Modo oscuro")
+            self.boton_tema.setToolTip("Cambiar al tema oscuro")
+
+    # =====================================================
     # GESTIÓN DE PERFILES
     # =====================================================
 
@@ -300,3 +339,4 @@ class VentanaPrincipal(QMainWindow):
 
             if callable(al_mostrar):
                 al_mostrar()
+ 

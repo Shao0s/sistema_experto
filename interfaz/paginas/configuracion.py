@@ -436,6 +436,7 @@ class Configuracion(QWidget):
             "Exportar actividades",
             sugerido,
             "Archivos CSV (*.csv)",
+            options=QFileDialog.Option.DontUseNativeDialog,
         )
 
         if not ruta:
@@ -509,6 +510,7 @@ class Configuracion(QWidget):
             "Exportar bitácora",
             sugerido,
             "Archivos CSV (*.csv)",
+            options=QFileDialog.Option.DontUseNativeDialog,
         )
 
         if not ruta:
@@ -588,6 +590,7 @@ class Configuracion(QWidget):
             "Guardar copia de seguridad",
             sugerido,
             "Base de datos SQLite (*.db)",
+            options=QFileDialog.Option.DontUseNativeDialog,
         )
 
         if not ruta:

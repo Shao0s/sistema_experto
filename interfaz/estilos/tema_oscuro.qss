@@ -1,0 +1,462 @@
+
+/* =========================================================
+   TEMA OSCURO
+   Se aplica después de tema.qss y sustituye solo los colores
+   de las superficies claras. La barra lateral conserva su
+   estilo índigo en ambos temas.
+   ========================================================= */
+
+
+/* ===== ESTRUCTURA ===== */
+
+QMainWindow {
+    background-color: #0F1020;
+}
+
+QWidget {
+    color: #E5E7F5;
+}
+
+QFrame#contenido {
+    background-color: #151629;
+}
+
+
+/* ===== ENCABEZADOS ===== */
+
+QFrame#contenido QLabel#titulo {
+    color: #F1F2FF;
+}
+
+QFrame#contenido QLabel#subtitulo {
+    color: #9AA3C0;
+}
+
+
+/* ===== TARJETAS Y PANELES ===== */
+
+QFrame#tarjeta_dashboard,
+QFrame#tarjeta,
+QFrame#tarjeta_info {
+    background-color: #1E2038;
+    border: 1px solid #2E3150;
+}
+
+QLabel#titulo_tarjeta {
+    color: #9AA3C0;
+}
+
+QLabel#valor_tarjeta,
+QLabel#texto_progreso,
+QLabel#estado_informativo,
+QLabel#valor_distribucion,
+QLabel#titulo_area {
+    color: #2DD4BF;
+}
+
+QLabel#descripcion_tarjeta,
+QLabel#detalle_actividad {
+    color: #7F89AA;
+}
+
+QLabel#titulo_panel,
+QLabel#nombre_recomendacion,
+QLabel#nombre_perfil_config,
+QLabel#pregunta_evaluacion,
+QLabel#subtitulo_fuerte,
+QLabel#nombre_area,
+QLabel#titulo_dialogo {
+    color: #F1F2FF;
+}
+
+QLabel#texto_panel,
+QLabel#texto_recomendacion_item,
+QLabel#subtitulo_dialogo {
+    color: #9AA3C0;
+}
+
+QLabel#texto_info,
+QLabel#etiqueta_distribucion {
+    color: #B4BCD8;
+}
+
+QLabel#etiqueta_formulario {
+    color: #C7D2FE;
+}
+
+
+/* ===== RECOMENDACIÓN DEL PLAN DEL DÍA ===== */
+
+QFrame#panel_recomendacion {
+    background-color: #2E2614;
+    border: 1px solid #5A4A1E;
+}
+
+QLabel#icono_recomendacion {
+    background-color: #5A4A1E;
+    color: #FDE68A;
+}
+
+QLabel#titulo_recomendacion {
+    color: #FDE68A;
+}
+
+QLabel#texto_recomendacion {
+    color: #E9C98A;
+}
+
+QLabel#estado_recomendacion {
+    color: #D4A94F;
+}
+
+
+/* ===== FILAS Y PANELES SECUNDARIOS ===== */
+
+QFrame#fila_actividad,
+QFrame#fila_recomendacion,
+QFrame#panel_pregunta,
+QFrame#area_conocimiento {
+    background-color: #191B31;
+    border: 1px solid #2E3150;
+}
+
+QLabel#nombre_actividad {
+    color: #E5E7F5;
+}
+
+QLabel#prioridad_actividad {
+    background-color: #3A3014;
+    color: #FDE68A;
+}
+
+QLabel#estado_actividad {
+    background-color: #123A38;
+    color: #5EEAD4;
+}
+
+QLabel#insignia_regla,
+QLabel#insignia_seccion {
+    background-color: #2B2E57;
+    color: #C7D2FE;
+}
+
+QProgressBar#barra_progreso,
+QProgressBar#barra_distribucion {
+    background-color: #2A2D4F;
+}
+
+QFrame#separador_horizontal {
+    background-color: #2E3150;
+}
+
+QLabel#ruta_base_datos {
+    background-color: #191B31;
+    color: #B4BCD8;
+    border: 1px solid #2E3150;
+}
+
+
+/* ===== CAMPOS DE FORMULARIO ===== */
+
+QLineEdit,
+QTextEdit,
+QComboBox,
+QDateEdit,
+QSpinBox {
+    background-color: #181A30;
+    color: #E5E7F5;
+    border: 1px solid #3A3E63;
+}
+
+QLineEdit:focus,
+QTextEdit:focus,
+QComboBox:focus,
+QDateEdit:focus,
+QSpinBox:focus {
+    border: 1px solid #2DD4BF;
+}
+
+QComboBox:hover,
+QDateEdit:hover,
+QSpinBox:hover {
+    border-color: #5A5F8F;
+}
+
+QComboBox::down-arrow,
+QDateEdit::down-arrow {
+    image: url("__DIR_ESTILOS__/chevron_abajo_claro.png");
+    width: 12px;
+    height: 12px;
+}
+
+QSpinBox::up-arrow {
+    image: url("__DIR_ESTILOS__/chevron_arriba_claro.png");
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::down-arrow {
+    image: url("__DIR_ESTILOS__/chevron_abajo_claro.png");
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button {
+    background-color: #181A30;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover {
+    background-color: #2B2E57;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1E2038;
+    color: #E5E7F5;
+    border: 1px solid #2E3150;
+    selection-background-color: #14403D;
+    selection-color: #99F6E4;
+}
+
+QComboBox QAbstractItemView::item {
+    background-color: #1E2038;
+    color: #E5E7F5;
+}
+
+QComboBox QAbstractItemView::item:hover {
+    background-color: #2B2E57;
+    color: #F1F2FF;
+}
+
+QComboBox QAbstractItemView::item:selected {
+    background-color: #14403D;
+    color: #99F6E4;
+}
+
+
+/* ===== BOTONES ===== */
+
+QPushButton {
+    background-color: #2B2E57;
+    color: #E5E7F5;
+}
+
+QPushButton:hover {
+    background-color: #363A6B;
+}
+
+QPushButton:pressed {
+    background-color: #41457C;
+}
+
+QPushButton#boton_secundario {
+    background-color: #24274A;
+    color: #C7D2FE;
+    border: 1px solid #3A3E63;
+}
+
+QPushButton#boton_secundario:hover {
+    background-color: #2E3260;
+    border-color: #4F54A0;
+}
+
+QPushButton#boton_secundario:pressed {
+    background-color: #363A6B;
+}
+
+QPushButton#boton_peligro {
+    background-color: #3B1D26;
+    color: #FCA5A5;
+    border: 1px solid #5B2A36;
+}
+
+QPushButton#boton_peligro:hover {
+    background-color: #4B2430;
+    border-color: #7A3646;
+}
+
+QPushButton#boton_peligro:disabled {
+    background-color: #191B31;
+    color: #4A4F7A;
+    border-color: #2E3150;
+}
+
+QPushButton#boton_cancelar_dialogo {
+    background-color: #2B2E57;
+    color: #E5E7F5;
+}
+
+QPushButton#boton_cancelar_dialogo:hover {
+    background-color: #363A6B;
+}
+
+QPushButton#accion_principal,
+QPushButton#boton_guardar_dialogo {
+    color: #1E1B4B;
+}
+
+QPushButton#accion_principal {
+    background-color: #2DD4BF;
+}
+
+QPushButton#boton_guardar_dialogo {
+    background-color: #2DD4BF;
+}
+
+QPushButton#accion_principal:hover,
+QPushButton#boton_guardar_dialogo:hover {
+    background-color: #14B8A6;
+}
+
+
+/* ===== TABLA ===== */
+
+QTableWidget {
+    background-color: #1E2038;
+    alternate-background-color: #191B31;
+    color: #E5E7F5;
+    gridline-color: #2E3150;
+    border: 1px solid #2E3150;
+    selection-background-color: #14403D;
+    selection-color: #99F6E4;
+}
+
+QHeaderView::section {
+    background-color: #2B2E57;
+    color: #E5E7F5;
+}
+
+
+/* ===== CALENDARIO ===== */
+
+QCalendarWidget QWidget {
+    background-color: #1E2038;
+    color: #E5E7F5;
+}
+
+QCalendarWidget QToolButton {
+    background-color: #2B2E57;
+    color: #E5E7F5;
+}
+
+QCalendarWidget QToolButton:hover {
+    background-color: #363A6B;
+}
+
+QCalendarWidget QMenu {
+    background-color: #1E2038;
+    color: #E5E7F5;
+}
+
+QCalendarWidget QMenu::item {
+    background-color: #1E2038;
+    color: #E5E7F5;
+}
+
+QCalendarWidget QMenu::item:selected {
+    background-color: #14403D;
+    color: #99F6E4;
+}
+
+QCalendarWidget QMenu::item:hover {
+    background-color: #2B2E57;
+    color: #F1F2FF;
+}
+
+QCalendarWidget QSpinBox {
+    background-color: #181A30;
+    color: #E5E7F5;
+    border: 1px solid #3A3E63;
+}
+
+QCalendarWidget QAbstractItemView {
+    background-color: #1E2038;
+    color: #E5E7F5;
+    selection-background-color: #2DD4BF;
+    selection-color: #1E1B4B;
+}
+
+QCalendarWidget QAbstractItemView::item:hover {
+    background-color: #2B2E57;
+    color: #F1F2FF;
+}
+
+QCalendarWidget QAbstractItemView::item:selected {
+    background-color: #2DD4BF;
+    color: #1E1B4B;
+}
+
+
+/* ===== VENTANAS EMERGENTES PROPIAS ===== */
+
+QDialog#dialogo_editar {
+    background-color: #151629;
+}
+
+
+/* ===== LISTAS ===== */
+
+QListWidget#lista_analisis,
+QListWidget#lista_perfiles {
+    background-color: #191B31;
+    border: 1px solid #2E3150;
+}
+
+QListWidget#lista_analisis::item,
+QListWidget#lista_perfiles::item {
+    background-color: #1E2038;
+    color: #CBD5F0;
+    border: 1px solid #2E3150;
+}
+
+QListWidget#lista_analisis::item:hover,
+QListWidget#lista_perfiles::item:hover {
+    background-color: #2B2E57;
+    color: #F1F2FF;
+}
+
+QListWidget#lista_analisis::item:selected,
+QListWidget#lista_perfiles::item:selected {
+    background-color: #14403D;
+    color: #99F6E4;
+    border: 1px solid #2DD4BF;
+}
+
+QListWidget#lista_analisis::item:disabled {
+    background-color: #191B31;
+    color: #7F89AA;
+    border: 1px solid #2E3150;
+}
+
+
+/* ===== CASILLAS ===== */
+
+QCheckBox {
+    color: #CBD5F0;
+}
+
+QCheckBox::indicator {
+    background-color: #181A30;
+    border: 1px solid #4A4F7A;
+}
+
+QCheckBox::indicator:hover {
+    border-color: #2DD4BF;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #2DD4BF;
+    border: 2px solid #0F766E;
+}
+
+
+/* ===== BARRAS DE DESPLAZAMIENTO ===== */
+
+QScrollBar::handle:vertical {
+    background-color: #3A3E63;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #5A5F8F;
+}
