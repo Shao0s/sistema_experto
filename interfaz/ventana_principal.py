@@ -229,9 +229,7 @@ class VentanaPrincipal(QMainWindow):
 
         # INFORMACIÓN
 
-        self.informacion = Informacion(
-            navegar=self.mostrar_seccion
-        )
+        self.informacion = Informacion()
 
         self.registrar_pagina(
             "Información",
